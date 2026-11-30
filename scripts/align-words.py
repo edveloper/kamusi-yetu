@@ -1,9 +1,12 @@
 # Word candidates from sentence pairs: IBM Model 1 both ways, Viterbi links
 # kept where both directions agree, then counted per word pair.
-#   python -I scripts/align-words.py data/training/pairs.tsv luo sw entries.json out
+#   python -I scripts/align-words.py data/training/pairs.tsv luo sw entries.json reports/word-candidates/dholuo
+# entries.json is the language's dictionary entries (headword, swahili_translation,
+# english_translation). Writes <out>-top-300.csv and <out>-all.csv for review.
 # Pilot (2026-11-27): Dholuo-Kiswahili, written to reports/word-candidates/.
 # Uses only the CC BY sentence pairs, no machine translation model.
 import csv, json, math, re, sys
+sys.stdout.reconfigure(encoding="utf-8")
 from collections import Counter, defaultdict
 
 pairs_path, LANG, BRIDGE, entries_path, out_path = sys.argv[1:6]
@@ -101,7 +104,45 @@ for w, c in links.items():
         "examples": [(rows[i][2], rows[i][3], rows[i][4]) for i in picked],
     })
 out.sort(key=lambda r: -r["score"])
-json.dump(out, open(out_path + ".json", "w", encoding="utf-8"), ensure_ascii=False)
+
+# Names: words written with a capital letter mid-sentence most of the time.
+# All-caps lines (KenTrans radio news) say nothing about this and are skipped.
+cap, mid = Counter(), Counter()
+for r in rows:
+    if r[2].isupper():
+        continue
+    for w in TOKEN.findall(r[2])[1:]:
+        mid[w.lower()] += 1
+        cap[w.lower()] += w[0].isupper()
+for r in out:
+    w = r["word"]
+    r["kind"] = "Name" if mid[w] >= 5 and cap[w] / mid[w] > 0.6 else "Same Word" if w == r["candidate"] else ""
+names = sum(r["kind"] == "Name" for r in out)
+out = [r for r in out if r["kind"] != "Name"]
+print("names left out", names)
+
+LANGUAGE = {"luo": "Dholuo", "ki": "Kikuyu", "kal": "Kalenjin", "dav": "Taita", "kam": "Kamba"}.get(LANG, LANG)
+BRIDGE_NAME = {"sw": "Kiswahili", "en": "English"}[BRIDGE]
+confidence = lambda r: "High" if r["score"] >= 1.2 else "Medium" if r["score"] >= 0.6 else "Low"
+
+
+def write(path, rs):
+    with open(path, "w", encoding="utf-8-sig", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["Rank", f"{LANGUAGE} Word", f"Suggested {BRIDGE_NAME}", "Right? (Y / N / Unsure)",
+                    f"Better {BRIDGE_NAME} If Wrong", "Confidence", "Sentences With The Word", "Other Possibilities",
+                    "Type", "Already In Dictionary As"]
+                   + [f"Example {i} {x}" for i in (1, 2, 3) for x in (LANGUAGE, BRIDGE_NAME)] + ["Example Sources"])
+        for i, r in enumerate(rs, 1):
+            ex = r["examples"] + [("", "", "")] * (3 - len(r["examples"]))
+            w.writerow([i, r["word"], r["candidate"], "", "", confidence(r), r["sentences_with_word"],
+                        r["other_candidates"], r["kind"], r["in_dictionary_as"]]
+                       + [x for e in ex for x in e[:2]] + [", ".join(sorted({e[2] for e in r["examples"]}))])
+
+
+write(out_path + "-top-300.csv", out[:300])
+write(out_path + "-all.csv", out)
+print("confidence", Counter(confidence(r) for r in out))
 print("candidates", len(out))
 for limit in (300, 1000, 3000):
     print(limit, "strong" if limit <= len(out) else "", sum(1 for r in out[:limit] if r["score"] >= 0.5))
