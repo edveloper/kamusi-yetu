@@ -81,10 +81,12 @@ for e, x in plan["fill"]:
     call("PATCH", f"entries?id=eq.{e['id']}", {"english_translation": x["en"]}, prefer="return=minimal")
 
 ids = [e["id"] for e, _ in plan["sense"]]
-taken = {}
+taken, had = {}, set()
 for i in range(0, len(ids), 100):
-    for s in call("GET", f"entry_senses?select=entry_id,position&entry_id=in.({','.join(ids[i:i + 100])})"):
+    for s in call("GET", f"entry_senses?select=entry_id,position,english_translation&entry_id=in.({','.join(ids[i:i + 100])})"):
         taken[s["entry_id"]] = max(taken.get(s["entry_id"], 1), s["position"])
+        had.add((s["entry_id"], (s["english_translation"] or "").strip().lower()))
+plan["sense"] = [(e, x) for e, x in plan["sense"] if (e["id"], x["en"]) not in had]
 senses = [{"entry_id": e["id"], "position": taken.get(e["id"], 1) + 1, "english_translation": x["en"],
            "validation_status": "pending",
            "usage_note": REF.format(sources=x["sources"] or "sentence pairs")} for e, x in plan["sense"]]
