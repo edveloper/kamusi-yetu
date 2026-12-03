@@ -18,8 +18,9 @@ MODEL_ID = os.environ.get("MODEL_ID", "facebook/nllb-200-distilled-1.3B")
 # A branch of the model repo, e.g. "run2"; empty means the main branch.
 MODEL_REVISION = os.environ.get("MODEL_REVISION") or None
 
-# LughaKonnect language codes -> NLLB codes. The last five were added by
-# LughaKonnect's fine-tuning (run 2) and exist only in a model that has them.
+# LughaKonnect language codes -> NLLB codes. dav, kal, bxk, rag and lri were
+# added by LughaKonnect's fine-tuning (run 2), mas by run 3; they exist only in
+# a model that has them.
 LANGS = {
     "sw": "swh_Latn",
     "en": "eng_Latn",
@@ -32,6 +33,7 @@ LANGS = {
     "bxk": "bxk_Latn",
     "rag": "rag_Latn",
     "lri": "lri_Latn",
+    "mas": "mas_Latn",  # run 3
 }
 # These learned from Kiswahili pairs only, so anything else goes through
 # Kiswahili first: English -> Kiswahili -> Kalenjin.

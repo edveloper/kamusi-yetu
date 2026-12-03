@@ -36,6 +36,9 @@ const tidy = (s) => String(s ?? '').replace(/[\t\r\n]+/g, ' ').replace(/\s+/g, '
 const languages = await rest(`languages?select=id,code&code=in.(${LANGUAGES.join(',')})`)
 
 const lines = []
+// The held-out sentences, written apart so the training notebook can run the
+// translation test itself instead of spending the live Space's GPU allowance.
+const heldLines = []
 const counts = {}
 const sources = {}
 const report = {}
@@ -55,6 +58,12 @@ for (const { id, code } of languages) {
   }
   const held = rows.filter((r) => isHeldOut(String(r.text_key), code))
   const banned = new Set(held.flatMap((r) => [r.text, r.translation_sw, r.translation_en]).filter(Boolean).map(normaliseForCompare))
+  for (const r of held) {
+    for (const bridge of ['sw', 'en']) {
+      const translation = tidy(bridge === 'sw' ? r.translation_sw : r.translation_en)
+      if (translation) heldLines.push([code, bridge, tidy(r.text), translation, r.source].join('\t'))
+    }
+  }
   let leaks = 0
   for (const r of rows) {
     if (isHeldOut(String(r.text_key), code)) continue
@@ -72,7 +81,8 @@ for (const { id, code } of languages) {
 
 fs.mkdirSync('data/training', { recursive: true })
 fs.writeFileSync('data/training/pairs.tsv', ['lang\tbridge\ttext\ttranslation\tsource', ...lines].join('\n') + '\n')
-console.log('pairs', lines.length)
+fs.writeFileSync('data/training/heldout.tsv', ['lang\tbridge\ttext\ttranslation\tsource', ...heldLines].join('\n') + '\n')
+console.log('pairs', lines.length, '| held out for the test', heldLines.length, '(data/training/heldout.tsv)')
 console.table(counts)
 console.table(report)
 console.table(sources)

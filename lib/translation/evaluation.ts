@@ -15,7 +15,8 @@ export const HOLD_OUT_PREFIX = '00'
 // a few hundred sentences: text_keys starting 00 up to (share - 1) in hex, out
 // of 256. The 00 slice is always part of it. Changing a share changes the test
 // set, so scores before and after are no longer comparable.
-export const HOLD_OUT_SHARE: Record<string, number> = { dav: 4, kal: 4, bxk: 16, rag: 16, lri: 16 }
+// Kamba, Maasai and Somali added 3 December 2026, before their first test.
+export const HOLD_OUT_SHARE: Record<string, number> = { dav: 4, kal: 4, bxk: 16, rag: 16, lri: 16, kam: 16, mas: 8, som: 2 }
 
 export function isHeldOut(textKey: string, code?: string) {
   const share = (code && HOLD_OUT_SHARE[code]) || 1
