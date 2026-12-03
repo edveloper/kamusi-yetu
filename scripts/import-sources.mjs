@@ -506,7 +506,12 @@ const SOURCES = {
   },
   ki: async () => afrivoices('ki', 'Anv-ke/kikuyu'),
   sw: async () => only_([...gamayunSwahili(), ...commonVoice('sw'), ...spontaneous('sw')]),
-  som: async () => only_(commonVoice('so')),
+  // AfriVoices-KE Somali and Maasai added 3 December 2026.
+  som: async () => {
+    const av = afrivoices('som', 'Anv-ke/Somali')
+    return { ...av, kept: [...av.kept, ...commonVoice('so')] }
+  },
+  mas: async () => afrivoices('mas', 'Anv-ke/Maasai'),
   dav: async () => only_([...(await thinkKenya('dav_swa')), ...commonVoiceRelease('dav')]),
   kal: async () => only_([...(await thinkKenya('kln_swa')), ...commonVoiceRelease('kln')]),
   // Luhya: KenTrans covers Bukusu, Marachi (our lri) and Logooli (our rag).

@@ -17,7 +17,7 @@ import { isHeldOut, normaliseForCompare } from '../lib/translation/evaluation.ts
 // Dholuo, Kikuyu, Kidaw'ida, Kalenjin, and the Luhya dialects Logooli and
 // Marachi. Bukusu is left out until it has real sentence pairs: what it had
 // was Bible text, removed on 2026-11-21.
-const LANGUAGES = ['luo', 'ki', 'dav', 'kal', 'rag', 'lri']
+const LANGUAGES = ['luo', 'ki', 'dav', 'kal', 'rag', 'lri', 'som', 'mas']
 
 const URL_ = process.env.NEXT_PUBLIC_SUPABASE_URL
 const KEY = process.env.SUPABASE_SERVICE_ROLE_KEY

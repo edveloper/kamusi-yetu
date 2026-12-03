@@ -32,7 +32,7 @@ async function get(url, dest) {
   console.log('got ', dest, (fs.statSync(dest).size / 1e6).toFixed(1) + 'MB')
 }
 
-for (const [repo, short] of [['Anv-ke/Dholuo', 'luo'], ['Anv-ke/kikuyu', 'ki']]) {
+for (const [repo, short] of [['Anv-ke/Dholuo', 'luo'], ['Anv-ke/kikuyu', 'ki'], ['Anv-ke/Somali', 'som'], ['Anv-ke/Maasai', 'mas']]) {
   for (const split of ['train', 'dev', 'dev_test']) {
     for (const kind of ['scripted', 'unscripted']) {
       for (const file of ['transcripts.csv', 'meta.csv']) {
