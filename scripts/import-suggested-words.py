@@ -14,13 +14,16 @@ import csv, json, re, sys, urllib.request, urllib.error
 sys.stdout.reconfigure(encoding="utf-8")
 CODE, PATH = sys.argv[1], sys.argv[2]
 GO = "--go" in sys.argv
+# --include-low adds Low confidence too, for languages with speakers ready to
+# review (Taita, 3 December 2026). In the Dholuo review, Low was 86% right.
+INCLUDE_LOW = "--include-low" in sys.argv
 env = {}
 for line in open(".env.local", encoding="utf-8"):
     m = re.match(r"\s*([A-Z_]+)\s*=\s*(.*)\s*$", line)
     if m:
         env[m.group(1)] = m.group(2).strip().strip('"').strip("'")
 URL, KEY = env["NEXT_PUBLIC_SUPABASE_URL"], env["SUPABASE_SERVICE_ROLE_KEY"]
-CONFIDENCE = {"High": 0.8, "Medium": 0.6}
+CONFIDENCE = {"High": 0.8, "Medium": 0.6, **({"Low": 0.4} if INCLUDE_LOW else {})}
 
 
 def call(method, path, body=None, prefer="return=representation"):

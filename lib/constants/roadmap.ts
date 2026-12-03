@@ -15,23 +15,23 @@ export const ROADMAP: RoadmapPhase[] = [
     items: [
       'Sentence translation for Dholuo and Kikuyu, trained on our own sentence pairs and tested on sentences it never saw.',
       'Early translation for Taita and Kalenjin.',
-      'Word translation for all four. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita and Kalenjin waiting for review.',
+      'Word translation for every language on the site. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita, Kalenjin, Kamba and Somali waiting for review.',
     ],
   },
   {
     key: 'now',
     title: 'Now',
     items: [
-      'Recruiting Kikuyu, Kalenjin and Taita speakers to check the suggested words.',
-      'Adding new Kalenjin, Somali and Maasai sentence pairs, so Somali and Maasai can come back with sentence and word translation.',
-      'Training the next version of the translator on everything speakers have corrected.',
+      'Kamba and Taita speakers checking the suggested words first, then Kikuyu, Kalenjin and Somali.',
+      'Training the translator on new Kamba, Somali and Maasai sentence pairs, so Kamba and Somali get trained translation and Maasai can join.',
+      'Linking more English words to Kiswahili ones, so looking up a word from English works as well as from Kiswahili.',
     ],
   },
   {
     key: 'next',
     title: 'Next',
     items: [
-      'Kamba and Taveta, once field sessions give them sentence pairs. Then Ekegusii and the Luhya languages.',
+      'Taveta, once field sessions give it sentence pairs. Then Ekegusii and the Luhya languages.',
       'Field sessions in Taita Taveta County with Taita, Taveta and Kamba speakers.',
       'The first recordings, each with the speaker\'s consent kept word for word.',
     ],

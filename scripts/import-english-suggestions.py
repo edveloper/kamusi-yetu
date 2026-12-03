@@ -17,7 +17,8 @@ for line in open(".env.local", encoding="utf-8"):
     if m:
         env[m.group(1)] = m.group(2).strip().strip('"').strip("'")
 URL, KEY = env["NEXT_PUBLIC_SUPABASE_URL"], env["SUPABASE_SERVICE_ROLE_KEY"]
-CONFIDENCE = {"High": 0.8, "Medium": 0.6}
+# --include-low adds Low confidence too, for languages with speakers ready to review.
+CONFIDENCE = {"High": 0.8, "Medium": 0.6, **({"Low": 0.4} if "--include-low" in sys.argv else {})}
 
 
 def call(method, path, body=None, prefer="return=representation"):

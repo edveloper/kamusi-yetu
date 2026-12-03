@@ -44,6 +44,35 @@ for (const [repo, short] of [['Anv-ke/Dholuo', 'luo'], ['Anv-ke/kikuyu', 'ki'], 
     }
   }
 }
+// Thiomi 5k (https://huggingface.co/datasets/thiomi/thiomi-5k): the same
+// sentences in English, Kamba, Kikuyu, Dholuo and Somali, matched by
+// sentenceId. CC BY 4.0 per the Thiomi paper (arXiv 2603.29244); the dataset
+// card itself states no licence (imported on that basis, 3 December 2026).
+// Text only, through the datasets-server API, so no audio is downloaded.
+for (const config of ['eng_Latn', 'kam_Latn', 'kik_Latn', 'luo_Latn', 'som_Latn']) {
+  const dest = `${OUT}/thiomi/${config}.json`
+  if (fs.existsSync(dest)) { console.log('have', dest); continue }
+  const rows = {}
+  for (const split of ['train', 'test']) {
+    for (let offset = 0; ; offset += 100) {
+      const url = `https://datasets-server.huggingface.co/rows?dataset=thiomi/thiomi-5k&config=${config}&split=${split}&offset=${offset}&length=100`
+      let data
+      for (let attempt = 1; ; attempt++) {
+        const res = await fetch(url)
+        if (res.ok) { data = await res.json(); break }
+        if (attempt >= 8) throw new Error(`${res.status} ${url}`)
+        await new Promise((r) => setTimeout(r, 15000 * attempt))
+      }
+      for (const r of data.rows) rows[r.row.sentenceId] = { split, text: r.row.transcription }
+      if (data.rows.length < 100) break
+      await new Promise((r) => setTimeout(r, 1500)) // the API rate-limits quick paging
+    }
+  }
+  fs.mkdirSync(path.dirname(dest), { recursive: true })
+  fs.writeFileSync(dest, JSON.stringify(rows))
+  console.log('got ', dest, Object.keys(rows).length, 'sentences')
+}
+
 // KenTrans: Dholuo, and the three Luhya dialects (Bukusu lbk, Marachi lch,
 // Logooli llg), each against Kiswahili.
 for (const file of ['dho', 'lbk', 'lch', 'llg']) {

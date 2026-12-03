@@ -251,6 +251,29 @@ async function thinkKenya(config) {
   return kept
 }
 
+// ---------------------------------------------------------------- Thiomi --
+// Thiomi 5k: each language's sentence with the English it was translated
+// from, matched by sentenceId (scripts/fetch-sources.mjs). Kamba transcripts
+// are lower case without punctuation, so only the first letter is raised.
+function thiomi(config) {
+  const english = JSON.parse(fs.readFileSync(`${ROOT}/thiomi/eng_Latn.json`, 'utf8'))
+  const target = JSON.parse(fs.readFileSync(`${ROOT}/thiomi/${config}.json`, 'utf8'))
+  const kept = []
+  for (const [id, row] of Object.entries(target)) {
+    const text = clean(row.text)
+    const en = clean(english[id]?.text)
+    const n = wordCount(text)
+    if (!text || !en || n < 2 || n > 30 || damaged(text) || text.toLowerCase() === en.toLowerCase()) continue
+    kept.push({
+      text: text.charAt(0).toUpperCase() + text.slice(1), translation_en: en, translation_sw: null,
+      source: 'Thiomi', source_url: 'https://huggingface.co/datasets/thiomi/thiomi-5k',
+      source_origin: 'Thiomi 5k', source_ref: `thiomi-5k/${row.split}:${id}`,
+      licence: 'CC-BY-4.0', kind: 'parallel', domain: null, dialect: null,
+    })
+  }
+  return kept
+}
+
 // ----------------------------------------------------- CLEAR Global Gamayun --
 // Kiswahili translations of everyday English sentences from Tatoeba, by
 // professional translators (CC BY 4.0, from Mozilla Data Collective). Unpack
@@ -499,17 +522,27 @@ async function attachTranslations(languageId, rows) {
 // Sources with translations come first, so a sentence found in two places
 // keeps the copy that has one.
 const only_ = (kept) => ({ kept, allText: [], skipped: {}, languages: {} })
+// --thiomi-only adds just the Thiomi sentences to languages that already have
+// their other sources loaded (added 3 December 2026).
+const THIOMI_ONLY = process.argv.includes('--thiomi-only')
 const SOURCES = {
+  kam: async () => only_(thiomi('kam_Latn')),
   luo: async () => {
+    if (THIOMI_ONLY) return only_(thiomi('luo_Latn'))
     const av = afrivoices('luo', 'Anv-ke/Dholuo')
-    return { ...av, kept: [...av.kept, ...kentrans('dho_combined.txt', 'Kencorpus radio transcripts', 'News and Media'), ...(await thinkKenya('luo_swa')), ...commonVoiceRelease('luo')] }
+    return { ...av, kept: [...av.kept, ...kentrans('dho_combined.txt', 'Kencorpus radio transcripts', 'News and Media'), ...(await thinkKenya('luo_swa')), ...commonVoiceRelease('luo'), ...thiomi('luo_Latn')] }
   },
-  ki: async () => afrivoices('ki', 'Anv-ke/kikuyu'),
+  ki: async () => {
+    if (THIOMI_ONLY) return only_(thiomi('kik_Latn'))
+    const av = afrivoices('ki', 'Anv-ke/kikuyu')
+    return { ...av, kept: [...av.kept, ...thiomi('kik_Latn')] }
+  },
   sw: async () => only_([...gamayunSwahili(), ...commonVoice('sw'), ...spontaneous('sw')]),
   // AfriVoices-KE Somali and Maasai added 3 December 2026.
   som: async () => {
+    if (THIOMI_ONLY) return only_(thiomi('som_Latn'))
     const av = afrivoices('som', 'Anv-ke/Somali')
-    return { ...av, kept: [...av.kept, ...commonVoice('so')] }
+    return { ...av, kept: [...av.kept, ...commonVoice('so'), ...thiomi('som_Latn')] }
   },
   mas: async () => afrivoices('mas', 'Anv-ke/Maasai'),
   dav: async () => only_([...(await thinkKenya('dav_swa')), ...commonVoiceRelease('dav')]),
