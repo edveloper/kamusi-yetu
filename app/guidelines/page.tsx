@@ -22,7 +22,7 @@ const STAGES = [
   {
     n: '01',
     name: 'Contributed',
-    body: 'Someone who speaks the language supplies a word. Either by filling a gap we asked for, or by adding one we did not know to ask about. Nothing machine-generated ever enters the dictionary.',
+    body: 'Someone who speaks the language supplies a word. Either by filling a gap we asked for, or by adding one we did not know to ask about. Some words are suggested by matching words across real translated sentences. They are labelled Suggested and only join the dictionary once a speaker approves them. Machine translation output never enters the dictionary.',
   },
   {
     n: '02',

@@ -6,6 +6,7 @@ import { runTranslation } from '@/lib/translation/engine'
 import { words } from '@/lib/translation/evaluation'
 import { similarSentences, wordByWord, type SimilarPair, type WordHelp } from '@/lib/translation/sentence-help'
 import { MACHINE_MAX_CHARS, machinePairSupported } from '@/lib/translation/machine'
+import { suggestWords, type SuggestedWord } from '@/lib/translation/suggested'
 import MachineTranslation from '@/components/translate/MachineTranslation'
 import type { TranslationPath } from '@/lib/translation/pipeline'
 import TranslateControls from '@/components/translate/TranslateControls'
@@ -29,6 +30,9 @@ const PATH_LABEL: Record<TranslationPath, string> = {
   pivot_sw_en: 'Via Kiswahili then English',
   pivot_en_sw: 'Via English then Kiswahili',
 }
+
+const SUGGESTED_NOTE =
+  'Found by matching words across thousands of real translated sentences. No speaker has checked it yet, so treat it as a good guess.'
 
 const PATH_NOTE: Record<TranslationPath, string> = {
   concept: 'Both languages record a word for the same meaning. The strongest kind of match.',
@@ -102,25 +106,41 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
 
   const results = outcome?.ok ? outcome.result : []
 
+  // No checked answer for a word or two: words found in real sentence pairs
+  // that no speaker has checked yet (lib/translation/suggested.ts), labelled.
+  const suggestions: SuggestedWord[] =
+    q && fromLang && toLang && outcome?.ok === true && results.length === 0 && wordCount <= 2
+      ? await suggestWords(q, fromLang, toLang)
+      : []
+
   // A sentence with no recorded translation as a whole: show each word, and
   // real sentence pairs that are close (lib/translation/sentence-help.ts).
-  const sentence = wordCount >= 2 && results.length === 0 && outcome?.ok === true
+  const sentence = wordCount >= 2 && results.length === 0 && suggestions.length === 0 && outcome?.ok === true
   // No checked answer: a labelled machine translation, where NLLB covers both
   // languages (lib/translation/machine.ts). It loads in the browser afterwards.
   const machine =
     Boolean(process.env.HF_TOKEN) &&
-    results.length === 0 && outcome?.ok === true && q.length <= MACHINE_MAX_CHARS && machinePairSupported(from, to)
+    results.length === 0 && suggestions.length === 0 && outcome?.ok === true && q.length <= MACHINE_MAX_CHARS && machinePairSupported(from, to)
   const machineBox =
     machine && fromLang && toLang ? (
       <MachineTranslation key={`${from}|${to}|${q}`} q={q} from={from} to={to} fromName={fromLang.name} toName={toLang.name} />
     ) : null
-  let breakdown: WordHelp[] = []
+  let breakdown: Array<WordHelp & { suggested?: boolean }> = []
   let similar: SimilarPair[] = []
   if (sentence && fromLang && toLang) {
     ;[breakdown, similar] = await Promise.all([
       wordByWord(q, fromLang.id, toLang.id),
       similarSentences(q, fromLang, toLang),
     ])
+    // A word with no checked answer may still have a suggested one.
+    const fl = fromLang, tl = toLang
+    breakdown = await Promise.all(
+      breakdown.map(async (item) => {
+        if (item.translation) return item
+        const [hint] = await suggestWords(item.word, fl, tl, 1)
+        return hint ? { ...item, translation: hint.translation, suggested: true } : item
+      })
+    )
   }
   const best = results[0] ?? null
   const alternates = results.slice(1)
@@ -313,7 +333,10 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                             {item.translation}
                           </Link>
                         ) : (
-                          <span className="break-words text-lg font-semibold text-ink-900">{item.translation}</span>
+                          <span className="break-words text-lg font-semibold text-ink-900">
+                            {item.translation}
+                            {item.suggested && <span className="label ml-2 align-middle text-signal-600">Suggested</span>}
+                          </span>
                         )
                       ) : (
                         <span className="text-sm text-ink-500">
@@ -370,8 +393,66 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
           </section>
         )}
 
+        {/* -------------------------------------------------------- suggested */}
+        {q && suggestions.length > 0 && (
+          <section aria-label="Suggested translation">
+            <p className="label mb-3 text-ink-500">
+              {fromLang?.name} to {toLang?.name}
+            </p>
+            <p className="vt-answer land headword break-words text-5xl text-ink-900 sm:text-6xl md:text-7xl">
+              {suggestions[0].translation}
+            </p>
+            <div className="land land-late mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
+              <span className="border border-signal-500 px-2.5 py-1 text-xs font-semibold text-signal-600">
+                Suggested Word
+              </span>
+              {suggestions[0].viaSwahili && (
+                <span className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">Via Kiswahili</span>
+              )}
+            </div>
+            <p className="land land-late mt-3 max-w-xl text-[0.9375rem] text-ink-600">{SUGGESTED_NOTE}</p>
+
+            {suggestions[0].examples.length > 0 && (
+              <div className="mt-8">
+                <h2 className="mark label mb-4 text-ink-600">Where it was found</h2>
+                <ul className="space-y-5 border-t border-ink-200 pt-5">
+                  {suggestions[0].examples.map((example) => (
+                    <li key={example.text} className="border-l-2 border-ink-900 pl-4">
+                      <p className="text-ink-900">{example.text}</p>
+                      <p className="mt-1 text-ink-600">{example.swahili}</p>
+                      {example.source && <p className="mt-1 font-mono text-[11px] text-ink-500">{example.source} · CC BY 4.0</p>}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            {suggestions.length > 1 && (
+              <div className="mt-10">
+                <h2 className="mark label mb-4 text-ink-600">Other suggestions</h2>
+                <ul className="border-t border-ink-200">
+                  {suggestions.slice(1).map((s) => (
+                    <li key={s.translation} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-ink-200 py-3.5">
+                      <span className="text-xl font-semibold text-ink-900">{s.translation}</span>
+                      <span className="label text-ink-500">{s.viaSwahili ? 'Suggested, via Kiswahili' : 'Suggested'}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+
+            <p className="mt-8 max-w-xl text-sm text-ink-600">
+              If you speak {toLang?.name} and know the right word,{' '}
+              <Link href={`/contribute/gaps?lang=${encodeURIComponent(to)}`} className="font-semibold text-signal-600 underline underline-offset-2">
+                add it
+              </Link>
+              . Reviewers check every suggestion before it joins the dictionary.
+            </p>
+          </section>
+        )}
+
         {/* ------------------------------------------------------------- miss */}
-        {q && results.length === 0 && !sentence && (
+        {q && results.length === 0 && !sentence && suggestions.length === 0 && (
           <section className="land border-y-2 border-ink-900 py-12">
             <p className="label mb-3 text-signal-500">Not recorded yet</p>
             <p className="display max-w-2xl text-3xl text-ink-900 sm:text-4xl">

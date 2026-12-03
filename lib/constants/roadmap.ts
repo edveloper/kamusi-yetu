@@ -14,16 +14,16 @@ export const ROADMAP: RoadmapPhase[] = [
     title: 'Done',
     items: [
       'Sentence translation for Dholuo and Kikuyu, trained on our own sentence pairs and tested on sentences it never saw.',
-      'Early translation for Taita, Kalenjin, Logooli and Olumarachi.',
-      'Speakers can mark a machine translation right or wrong and give their own. Accepted corrections become new sentence pairs.',
+      'Early translation for Taita and Kalenjin.',
+      'Word translation for all four. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita and Kalenjin waiting for review.',
     ],
   },
   {
     key: 'now',
     title: 'Now',
     items: [
-      'Recruiting speakers to check translations and review words, one language at a time.',
-      'Gathering more sentence pairs. Requests are in with the groups holding Kalenjin, Somali, Maasai, Kamba, Ekegusii and Luhya collections.',
+      'Recruiting Kikuyu, Kalenjin and Taita speakers to check the suggested words.',
+      'Adding new Kalenjin, Somali and Maasai sentence pairs, so Somali and Maasai can come back with sentence and word translation.',
       'Training the next version of the translator on everything speakers have corrected.',
     ],
   },
@@ -31,8 +31,8 @@ export const ROADMAP: RoadmapPhase[] = [
     key: 'next',
     title: 'Next',
     items: [
-      'Translation trained on our own data for Somali and Kamba, then Maasai, Ekegusii and Bukusu.',
-      'Field sessions in Taita Taveta County, starting with Taita and Taveta speakers.',
+      'Kamba and Taveta, once field sessions give them sentence pairs. Then Ekegusii and the Luhya languages.',
+      'Field sessions in Taita Taveta County with Taita, Taveta and Kamba speakers.',
       'The first recordings, each with the speaker\'s consent kept word for word.',
     ],
   },
