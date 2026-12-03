@@ -406,8 +406,10 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
               <span className="border border-signal-500 px-2.5 py-1 text-xs font-semibold text-signal-600">
                 Suggested Word
               </span>
-              {suggestions[0].viaSwahili && (
-                <span className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">Via Kiswahili</span>
+              {suggestions[0].via && (
+                <span className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">
+                  {suggestions[0].via === 'swahili' ? 'Via Kiswahili' : 'Via English'}
+                </span>
               )}
             </div>
             <p className="land land-late mt-3 max-w-xl text-[0.9375rem] text-ink-600">{SUGGESTED_NOTE}</p>
@@ -419,7 +421,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                   {suggestions[0].examples.map((example) => (
                     <li key={example.text} className="border-l-2 border-ink-900 pl-4">
                       <p className="text-ink-900">{example.text}</p>
-                      <p className="mt-1 text-ink-600">{example.swahili}</p>
+                      <p className="mt-1 text-ink-600">{example.translation}</p>
                       {example.source && <p className="mt-1 font-mono text-[11px] text-ink-500">{example.source} · CC BY 4.0</p>}
                     </li>
                   ))}
@@ -434,7 +436,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                   {suggestions.slice(1).map((s) => (
                     <li key={s.translation} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-ink-200 py-3.5">
                       <span className="text-xl font-semibold text-ink-900">{s.translation}</span>
-                      <span className="label text-ink-500">{s.viaSwahili ? 'Suggested, via Kiswahili' : 'Suggested'}</span>
+                      <span className="label text-ink-500">{s.via === 'swahili' ? 'Suggested, via Kiswahili' : s.via === 'english' ? 'Suggested, via English' : 'Suggested'}</span>
                     </li>
                   ))}
                 </ul>
