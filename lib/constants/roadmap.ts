@@ -15,7 +15,8 @@ export const ROADMAP: RoadmapPhase[] = [
     items: [
       'Sentence translation for Dholuo and Kikuyu, trained on our own sentence pairs and tested on sentences it never saw.',
       'Early translation for Taita and Kalenjin.',
-      'Word translation for every language on the site. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita, Kalenjin, Kamba and Somali waiting for review.',
+      'Trained translation for Somali, and early translation for Kamba and Maasai.',
+      'Word translation for every language on the site. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita, Kalenjin, Kamba, Somali and Maasai waiting for review.',
     ],
   },
   {
@@ -23,7 +24,7 @@ export const ROADMAP: RoadmapPhase[] = [
     title: 'Now',
     items: [
       'Kamba and Taita speakers checking the suggested words first, then Kikuyu, Kalenjin and Somali.',
-      'Training the translator on new Kamba, Somali and Maasai sentence pairs, so Kamba and Somali get trained translation and Maasai can join.',
+      'Testing whether translating straight between Dholuo and Kikuyu or Kalenjin beats going through Kiswahili. So far it is about even.',
       'Linking more English words to Kiswahili ones, so looking up a word from English works as well as from Kiswahili.',
     ],
   },

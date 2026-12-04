@@ -2,17 +2,18 @@
 // (services/translate-space/), NLLB-200 by Meta under CC BY-NC 4.0.
 // Shown free and labelled; never saved into the dictionary (sql/124).
 
-// NLLB-200 distilled 1.3B adapted by LughaKonnect (services/finetune/), run 2
+// NLLB-200 distilled 1.3B adapted by LughaKonnect (services/finetune/), run 3
 // on the Space's MODEL_REVISION. Also the key for saved answers, so changing it
 // starts a fresh cache.
-export const MACHINE_MODEL = 'Edveloper/lughakonnect-nllb@run2'
-// Bukusu (bxk) is in the run 2 model but not offered: nearly all it learned
-// from was Bible text, since removed from the data (2026-11-21). It returns
-// when there are real Bukusu sentence pairs to train on.
-export const MACHINE_LANGUAGES = new Set(['sw', 'en', 'luo', 'ki', 'kam', 'som', 'dav', 'kal', 'rag', 'lri'])
-// New to the model in run 2 and learned from Kiswahili pairs only (Kidaw'ida,
-// Kalenjin, and the Luhya dialects Logooli and Marachi). Labelled Early.
-export const EARLY_MACHINE_LANGUAGES = new Set(['dav', 'kal', 'rag', 'lri'])
+export const MACHINE_MODEL = 'Edveloper/lughakonnect-nllb@run3'
+// Bukusu (bxk) is in the model but not offered: nearly all it learned from was
+// Bible text, since removed from the data (2026-11-21). It returns when there
+// are real Bukusu sentence pairs to train on.
+export const MACHINE_LANGUAGES = new Set(['sw', 'en', 'luo', 'ki', 'kam', 'som', 'dav', 'kal', 'rag', 'lri', 'mas'])
+// Still learning from a small set, labelled Early: Kidaw'ida, Kalenjin, Logooli
+// and Marachi (run 2, Kiswahili pairs only), Kamba (run 3, about 6,000 English
+// pairs) and Maasai (run 3, new to the model).
+export const EARLY_MACHINE_LANGUAGES = new Set(['dav', 'kal', 'rag', 'lri', 'kam', 'mas'])
 export const MACHINE_MAX_CHARS = 400
 
 export function machinePairIsEarly(from: string, to: string) {
@@ -34,25 +35,39 @@ export function machineLevel(code: string): MachineLevel | null {
   if (!MACHINE_LANGUAGES.has(code) || code === 'en') return null
   if (code === 'sw') return 'bridge'
   if (EARLY_MACHINE_LANGUAGES.has(code)) return 'early'
-  if (code === 'kam' || code === 'som') return 'base'
   return 'trained'
 }
 
 /**
  * The held-out test: chrF, 0 to 100, against a speaker's own translation, on
- * sentences the model never saw in training (scripts in services/finetune and
- * reports/translation). Kiswahili both ways. null means not measured yet.
+ * sentences the model never saw in training (the last cell of the training
+ * notebook, services/finetune). Kiswahili both ways, and English both ways where
+ * the language has English pairs. null means not measured.
+ *
+ * Run 3, 4 December 2026, up to 120 sentences per language and bridge. Run 2
+ * (21 November) for comparison, into and from Kiswahili: ki 66.1 / 63.6,
+ * luo 53.3 / 52.4, dav 48.1 / 46.5, kal 31.9 / 29.2.
  */
+export type MachineScore = {
+  toSwahili: number | null
+  fromSwahili: number | null
+  toEnglish?: number | null
+  fromEnglish?: number | null
+  sentences: number
+}
 export const MACHINE_TEST = {
-  date: '21 November 2026',
+  date: '4 December 2026',
   scores: {
-    ki: { toSwahili: 66.1, fromSwahili: 63.6, sentences: 174 },
-    luo: { toSwahili: 53.3, fromSwahili: 52.4, sentences: 281 },
-    dav: { toSwahili: 48.1, fromSwahili: 46.5, sentences: 336 },
-    kal: { toSwahili: 31.9, fromSwahili: 29.2, sentences: 386 },
-    rag: { toSwahili: 35.3, fromSwahili: null, sentences: 181 },
-    lri: { toSwahili: null, fromSwahili: null, sentences: 116 },
-  } as Record<string, { toSwahili: number | null; fromSwahili: number | null; sentences: number }>,
+    som: { toSwahili: 77.1, fromSwahili: 70.2, toEnglish: 75.2, fromEnglish: 68.6, sentences: 120 },
+    ki: { toSwahili: 66.3, fromSwahili: 63.1, toEnglish: 49.9, fromEnglish: 53.8, sentences: 120 },
+    luo: { toSwahili: 54.0, fromSwahili: 51.8, toEnglish: 50.4, fromEnglish: 54.4, sentences: 120 },
+    dav: { toSwahili: 46.1, fromSwahili: 46.0, sentences: 120 },
+    mas: { toSwahili: 45.3, fromSwahili: 40.3, toEnglish: 38.3, fromEnglish: 35.0, sentences: 120 },
+    kam: { toSwahili: null, fromSwahili: null, toEnglish: 36.2, fromEnglish: 55.3, sentences: 120 },
+    kal: { toSwahili: 33.0, fromSwahili: 31.8, sentences: 120 },
+    rag: { toSwahili: 35.7, fromSwahili: 24.7, sentences: 120 },
+    lri: { toSwahili: 48.0, fromSwahili: 39.1, sentences: 116 },
+  } as Record<string, MachineScore>,
 }
 
 const SPACE_URL = 'https://edveloper-lughakonnect-translate.hf.space/gradio_api/call/translate'

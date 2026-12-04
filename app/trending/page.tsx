@@ -94,7 +94,7 @@ export default async function CoveragePage() {
             We test the translator on real sentences it never saw while learning, and compare
             what it writes with a speaker&apos;s own translation. A score of 100 means the same
             letters in the same order. Above 60 is usually close enough to follow, and below 35
-            often gets the gist wrong. Tested {MACHINE_TEST.date}, to and from Kiswahili.
+            often gets the gist wrong. Tested {MACHINE_TEST.date}, to and from Kiswahili, and English where we have English pairs.
           </p>
 
           <ul className="reveal-rows border-t border-ink-200">
@@ -106,9 +106,17 @@ export default async function CoveragePage() {
                 </div>
                 <div className="space-y-2.5">
                   {[
-                    { label: `${l.name} to Kiswahili`, value: l.score.toSwahili },
-                    { label: `Kiswahili to ${l.name}`, value: l.score.fromSwahili },
-                  ].map((bar) => (
+                    // Kiswahili where tested (Soon for a direction not yet scored); English only where tested.
+                    ...(l.score.toSwahili !== null || l.score.fromSwahili !== null
+                      ? [
+                          { label: `${l.name} to Kiswahili`, value: l.score.toSwahili },
+                          { label: `Kiswahili to ${l.name}`, value: l.score.fromSwahili },
+                        ]
+                      : []),
+                    ...(typeof l.score.toEnglish === 'number' ? [{ label: `${l.name} to English`, value: l.score.toEnglish }] : []),
+                    ...(typeof l.score.fromEnglish === 'number' ? [{ label: `English to ${l.name}`, value: l.score.fromEnglish }] : []),
+                  ]
+                    .map((bar) => (
                     <div key={bar.label} className="grid grid-cols-[1fr_3rem] items-center gap-3 sm:grid-cols-[13rem_1fr_3rem]">
                       <p className="col-span-2 text-sm text-ink-600 sm:col-span-1">{bar.label}</p>
                       <div className="h-2 bg-ink-100" role="img" aria-label={bar.value === null ? 'Not tested yet' : `Scored ${bar.value} out of 100`}>
