@@ -1,0 +1,317 @@
+{
+ "sw": {
+  "name": "Swahili",
+  "sentences": [
+   {
+    "text": "Kondoo ni wanyama ambao wanahitaji umakini.",
+    "meaning": ""
+   },
+   {
+    "text": "Pika chakula hadi kiive vizuri sana.",
+    "meaning": ""
+   },
+   {
+    "text": "Watoto wa shule wanaanza michezo wiki ijayo.",
+    "meaning": ""
+   },
+   {
+    "text": "Familia yetu inapenda kwenda matembezini kila Jumamosi.",
+    "meaning": ""
+   },
+   {
+    "text": "Upendo ni kama upepo, hauonekani lakini unahisiwa moyoni.",
+    "meaning": ""
+   },
+   {
+    "text": "Rafiki yangu alinipigia simu jana usiku.",
+    "meaning": ""
+   },
+   {
+    "text": "Mvua kubwa ilinyesha Voi asubuhi ya leo.",
+    "meaning": ""
+   },
+   {
+    "text": "Je, unatumia dawa gani kwenye banda la kuku?",
+    "meaning": ""
+   },
+   {
+    "text": "Mbegu za sukumawiki hupandwa kwenye mitaro.",
+    "meaning": ""
+   },
+   {
+    "text": "Mawasiliano husaidia kutatua migogoro.",
+    "meaning": ""
+   }
+  ]
+ },
+ "luo": {
+  "name": "Luo",
+  "sentences": [
+   {
+    "text": "Pidho gwen konyo e loso tong' mag chiemo.",
+    "meaning": "Ufugaji wa kuku huimarisha upatikanaji wa mayai ya chakula."
+   },
+   {
+    "text": "Yore mag tudruok konyo e tieko lweny.",
+    "meaning": "Mawasiliano husaidia kutatua migogoro."
+   },
+   {
+    "text": "Be itiyo gi yedhe ma geng'o tuoche kuom pidho gwen?",
+    "meaning": "Je, unatumia dawa za kuua bakteria kwenye banda la kuku?"
+   },
+   {
+    "text": "Okonyo ng'ato mondo ong'ad paro e yo mariek.",
+    "meaning": "Inasaidia kujenga uwezo wa kufanya maamuzi mazuri kwa haraka."
+   },
+   {
+    "text": "Faras nyalo ringo kuom seche mang'eny maok ochuno ni oyue.",
+    "meaning": "Farasi anaweza kuvumilia safari ndefu bila kupumzika."
+   },
+   {
+    "text": "Kendo lwenje ma nitie e kind jonyuol kod nyithindgi.",
+    "meaning": "Na migogoro kati ya wazazi na watoto."
+   },
+   {
+    "text": "Masirano ne otimore nikech diny mar ndara mane.",
+    "meaning": "Ajali hiyo ilisababishwa na uwembamba wa barabara."
+   },
+   {
+    "text": "Ginyalo konyo ahinya e miyo piny obed gi dongruok.",
+    "meaning": "Ni nyenzo za kimsingi katika maendeleo ya nchi."
+   },
+   {
+    "text": "Pith ong'o konyo ahinya e dongruok mar ohalano.",
+    "meaning": "Ufugaji wa nyuki unachangia katika ukuaji wa biashara."
+   },
+   {
+    "text": "Kendo e bedo e achiel gi jowete.",
+    "meaning": "Pia kukua katika umoja na wengine."
+   }
+  ]
+ },
+ "kal": {
+  "name": "Kalenjin",
+  "sentences": [
+   {
+    "text": "Ibwati kole tos ko mii bik atau?",
+    "meaning": "Unafikiri kutakuwa na watu wangapi?"
+   },
+   {
+    "text": "Chomnyet kou koris ne matogu kobate kikosyini muguleldo.",
+    "meaning": "Upendo ni kama upepo, usioonekana lakini unahisiwa moyoni."
+   },
+   {
+    "text": "Saitos lakok eng kanisa ab uganda.",
+    "meaning": "Watoto husali kutoka kwa Kanisa la Uganda."
+   },
+   {
+    "text": "Kaikai telel kiptang'anyit eng sait agenge.",
+    "meaning": "Tafadhali nyamazisha televisheni kwa saa moja."
+   },
+   {
+    "text": "Komang nge bik ab kokwet eng Nandi kokol ketik.",
+    "meaning": "Watu wa Nandi wengi walijitokeza kupanda miti."
+   },
+   {
+    "text": "Alen mache ibwat akobo betushek che buani.",
+    "meaning": "Nadhani unapaswa kufikiria juu ya siku zijazo."
+   },
+   {
+    "text": "Chamei konyun kopendi rutoi kila Chumamos.",
+    "meaning": "Familia yetu inapenda kwenda matembezini kila Jumamosi."
+   },
+   {
+    "text": "Koinyoru rwondo amut kemboi iman ii?",
+    "meaning": "Ulipata usingizi kweli jana usiku?"
+   },
+   {
+    "text": "Kitinye kebebertab ole kikonore garisiekab olik.",
+    "meaning": "Tuna sehemu ya maegesho kwa wateja."
+   },
+   {
+    "text": "Kora koyai lagok kobeet chersetab somanet.",
+    "meaning": "Pia itawafanya wanafunzi wakose morali ya kusoma."
+   }
+  ]
+ },
+ "dav": {
+  "name": "Taita",
+  "sentences": [
+   {
+    "text": "Vidoi vemkaba nwao vikaiw'a vilambo vape vose.",
+    "meaning": "Wezi walimpiga na kuiba vitu vyake vyote."
+   },
+   {
+    "text": "Miw'alwa yose ereoma kimu cha iruwa ja kwalazi.",
+    "meaning": "Mimea yote ilikauka wakati wa kiangazi."
+   },
+   {
+    "text": "Kutesia wazima kwadima kureda kuboilwa kusene mfwano.",
+    "meaning": "Kusaidia wengine kunaweza kuleta furaha ya kipekee."
+   },
+   {
+    "text": "Deka na waghenyi sena saki nivikagha Wundanyi.",
+    "meaning": "Tuko na wageni lakini lazima nitafika Wundanyi."
+   },
+   {
+    "text": "Jaa vindo kukaie na ndighi mwanapo.",
+    "meaning": "Mwanangu kula chakula ukue na nguvu."
+   },
+   {
+    "text": "Omoni oreka ni mwana wa mwalimu.",
+    "meaning": "Alikuwa mtoto wa mkufunzi."
+   },
+   {
+    "text": "Misarigho ra w'ana sukulu raw'ezoya juma ichaa.",
+    "meaning": "Michezo ya watoto wa shule inaanza wiki ijayo."
+   },
+   {
+    "text": "Kuzighane w'andu wi'kaiagha kavui na oho.",
+    "meaning": "Uangalie watu walio karibu na wewe."
+   },
+   {
+    "text": "Mwanapo wakaie ukiida wa imbiri kufuma klasi cha imbiri.",
+    "meaning": "Mwanangu amekuwa akiongoza tangu darasa la kwanza."
+   },
+   {
+    "text": "Maghanga washorodoka ukadia vindo vake vose.",
+    "meaning": "Maghanga ameteleza akamwaga chakula chake chote."
+   }
+  ]
+ },
+ "kam": {
+  "name": "Kamba",
+  "sentences": [
+   {
+    "text": "Africa na nthĩ yonthe syaĩ sekondalĩ.",
+    "meaning": "Africa and the world was in high school."
+   },
+   {
+    "text": "Nĩngũũtũngĩa mũvea nũndũ wa ũkũmbaũ waku wa kũmantha wĩa ũsu.",
+    "meaning": "Congratulations for the courage to apply for that job."
+   },
+   {
+    "text": "Sukulu ya kũmanyĩsya maũndũ ma vata.",
+    "meaning": "Special school."
+   },
+   {
+    "text": "O na no wende ũndũ ũũ.",
+    "meaning": "You might also like this."
+   },
+   {
+    "text": "Nĩenda kũelesya kĩla kyatumie tũkũlany'a makũlyo asu.",
+    "meaning": "I need to explain it to you in person."
+   },
+   {
+    "text": "Takethĩwa nĩtwĩsĩ ũndũ andũ makwatawa nĩ kyeva.",
+    "meaning": "If only we knew all the grief people go through."
+   },
+   {
+    "text": "Tũma maũndũ ala ũtatonya kũtethya kwa ala matonya.",
+    "meaning": "Forward what you cannot handle to those that can."
+   },
+   {
+    "text": "Ĩla mũvĩla wesa kũkiita mũsinga ũsyokaa ĩngĩ ĩthaũnĩ.",
+    "meaning": "The ball hits the bar and comes back into play."
+   },
+   {
+    "text": "O na ethĩwa mwĩĩtu wakwa e na thĩna wĩva akaũeka.",
+    "meaning": "Whatever my baby is going through now she will get over it."
+   },
+   {
+    "text": "Nĩtũkũthokya umye mĩvothi nĩ kana tũendeee na mĩvango yitũ.",
+    "meaning": "We invite you to make a gift that will let us continue our programs."
+   }
+  ]
+ },
+ "som": {
+  "name": "Somali",
+  "sentences": [
+   {
+    "text": "Midhaha canabka waa caan sababtoo ah dhadhanka macaan.",
+    "meaning": "Matunda ya zabibu ni maarufu kwa ladha yake tamu."
+   },
+   {
+    "text": "Korodhka xoolaha ayaa saamayn kara deegaanka.",
+    "meaning": "Mifugo inayoongezeka inaweza kuathiri mazingira."
+   },
+   {
+    "text": "Dalaggu wuxuu soo saaraa faa'iidooyin badan.",
+    "meaning": "Mazao hutoa faida nyingi."
+   },
+   {
+    "text": "Laxdu waa xoolo fiirsi u baahan.",
+    "meaning": "Kondoo ni wanyama ambao wanahitaji umakini."
+   },
+   {
+    "text": "Baradhada waa cunto muhiim ah dalal badan oo Afrika ah.",
+    "meaning": "Viazi ni chakula kikuu katika nchi nyingi za Kiafrika."
+   },
+   {
+    "text": "Karso cuntada ilaa ay si fiican u kariyo.",
+    "meaning": "Pika chakula hadi kiive vizuri sana."
+   },
+   {
+    "text": "Barashada cudurrada shinnidu aad bay muhiim u tahay.",
+    "meaning": "Utafiti wa magonjwa ya nyuki ni muhimu sana."
+   },
+   {
+    "text": "Malabka ayaa loo baahan yahay daawaynta dabiiciga ah.",
+    "meaning": "Asali inahitajika kwa matibabu ya asili."
+   },
+   {
+    "text": "Dhaqashada caanaha waxay u baahan tahay farsamooyin casri ah.",
+    "meaning": "Ufugaji wa maziwa unahitaji mbinu za kisasa."
+   },
+   {
+    "text": "Spinachi waxaa lagu kari karaa suugo khudradeed.",
+    "meaning": "Spinachi inaweza kupikwa kwenye mchuzi wa mboga."
+   }
+  ]
+ },
+ "ki": {
+  "name": "Kikuyu",
+  "sentences": [
+   {
+    "text": "Mutiso nĩ anyitwo nĩ mũrimũ wa corona.",
+    "meaning": "Mutiso ameshikwa na ugonjwa wa korona."
+   },
+   {
+    "text": "Mbegũ cia nyeni cia matharũ cihandagwo mĩtaro-inĩ.",
+    "meaning": "Mbegu za sukumawiki hupandwa kwenye mitaro."
+   },
+   {
+    "text": "Ũrĩmi wa ng'ombe cia ĩrĩa ũbataraga ũikaro mwega.",
+    "meaning": "Ufugaji wa ng'ombe wa maziwa unahitaji makao mazuri."
+   },
+   {
+    "text": "Reke matunda mathĩo nginya matuĩke njuici.",
+    "meaning": "Acha matunda yasagwe hadi yawe juisi."
+   },
+   {
+    "text": "Baba wanyu nĩateithagĩrĩria na mawĩra ma rikoinĩ?",
+    "meaning": "Baba yako husaidia na kazi za jikoni?"
+   },
+   {
+    "text": "Tuta cia mĩmera nĩcibataraga kũmenyererwo mahinda kwa mahinda.",
+    "meaning": "Miche inahitaji matunzo ya mara kwa mara."
+   },
+   {
+    "text": "Ngondu cirĩithagia nĩundũ wa guoya na nyama.",
+    "meaning": "Kondoo wanafugwa kwa sufu na nyama."
+   },
+   {
+    "text": "Andũ a gũtheria nĩ meehumbaga ũrĩa kwagĩrĩire.",
+    "meaning": "Watu wa kusafisha huwa wanavaa ipasavyo."
+   },
+   {
+    "text": "Ũtukũ wa ira nĩ ndaarĩ na mũcemanio wĩra-inĩ.",
+    "meaning": "Usiku wa jana nilikuwa na mkutano kazini."
+   },
+   {
+    "text": "Ningĩ hũni nene ĩthũkagia ũhoti wa mwĩrĩ gũthĩa irio.",
+    "meaning": "Shibe kubwa huharibu uwezo wa mwili kusaga chakula."
+   }
+  ]
+ }
+}

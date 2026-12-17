@@ -546,7 +546,22 @@ const SOURCES = {
   },
   mas: async () => afrivoices('mas', 'Anv-ke/Maasai'),
   dav: async () => only_([...(await thinkKenya('dav_swa')), ...commonVoiceRelease('dav')]),
-  kal: async () => only_([...(await thinkKenya('kln_swa')), ...commonVoiceRelease('kln')]),
+  // AfriVoices-KE Kalenjin added 17 December 2026. Read sentences whose prompt
+  // is in no clear language are left out: some have the prompt and the
+  // Kalenjin the wrong way round.
+  kal: async () => {
+    const av = afrivoices('kal', 'Anv-ke/Kalenjin')
+    const swahili = /^(ya|wa|na|kwa|ni|katika|za|la|cha|kuwa|hii|yake|wanapaswa|kama)$/
+    const kalenjin = /^(ko|ak|en|eng'?|che|ab|ap|nebo|nepo|ne|kora|chebo|amun|ole)$/
+    const isSwahili = (text) => {
+      const w = text.toLowerCase().split(/[^\p{L}']+/u)
+      const n = w.filter((x) => swahili.test(x)).length
+      return n >= 2 && n > w.filter((x) => kalenjin.test(x)).length
+    }
+    const kept = av.kept.filter((r) => !isSwahili(r.text) && (r.kind === 'spontaneous' || r.translation_en || r.translation_sw))
+    console.log(`  kal: ${av.kept.length - kept.length} rows left out, wrong way round or no clear prompt language`)
+    return { ...av, kept: [...kept, ...(await thinkKenya('kln_swa')), ...commonVoiceRelease('kln')] }
+  },
   // Luhya: KenTrans covers Bukusu, Marachi (our lri) and Logooli (our rag).
   bxk: async () => only_([...kentrans('lbk_combined.txt', 'Kencorpus texts', null), ...spontaneous('bxk')]),
   lri: async () => only_(kentrans('lch_combined.txt', 'Kencorpus texts', null)),
