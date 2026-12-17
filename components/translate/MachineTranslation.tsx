@@ -5,6 +5,8 @@ import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/contexts/AuthContext'
 import { machinePairIsEarly } from '@/lib/translation/machine'
+import { SPEECH_LIVE, canSpeak } from '@/lib/speech/voices'
+import ListenButton from './ListenButton'
 
 const EARLY_NOTE =
   'This language is new to the translator and it is still learning. Expect more mistakes, and tell us when it gets one wrong. Every correction helps it improve.'
@@ -116,6 +118,7 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
           <p className="break-words text-2xl font-semibold text-ink-900 sm:text-3xl" lang={to}>
             {state.translation}
           </p>
+          {SPEECH_LIVE && state.id && canSpeak(state.translation, to) && <ListenButton id={state.id} />}
           <p className="mt-4 max-w-xl text-sm text-ink-600">
             By NLLB-200, a translation model from Meta, adapted by LughaKonnect with sentence pairs
             from AfriVoices-KE, KenTrans and thinkKenya. It is often close and sometimes badly wrong,
