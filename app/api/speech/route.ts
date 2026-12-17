@@ -70,12 +70,14 @@ export async function POST(req: Request) {
   let audio: Buffer
   try {
     audio = Buffer.from(await callSpace(SPACE_URL, [text, code]), 'base64')
-    if (audio.length < 1000) throw new Error('Empty clip')
   } catch (err) {
     const message = err instanceof Error ? err.message : ''
     console.error('speech', message)
     return fail(/quota/i.test(message) ? 'quota' : 'unavailable', 503)
   }
+
+  // Every try came out unclear. Better silence than a rumble.
+  if (audio.length < 1000) return fail('unclear', 503)
 
   const path = `${code}/${voice.replace('@', '-')}/${textKey}.mp3`
   const { error: uploadError } = await supabase.storage

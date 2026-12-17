@@ -16,6 +16,7 @@ export const ROADMAP: RoadmapPhase[] = [
       'Sentence translation for Dholuo and Kikuyu, trained on our own sentence pairs and tested on sentences it never saw.',
       'Early translation for Taita and Kalenjin.',
       'Trained translation for Somali, and early translation for Kamba and Maasai.',
+      'A Listen button that reads machine translations aloud in Kiswahili, Dholuo, Kikuyu, Somali, Kalenjin, Taita and Kamba.',
       'Word translation for every language on the site. Over 2,000 Dholuo words checked by a speaker, and suggested words for Kikuyu, Taita, Kalenjin, Kamba, Somali and Maasai waiting for review.',
     ],
   },
@@ -41,7 +42,7 @@ export const ROADMAP: RoadmapPhase[] = [
     key: 'later',
     title: 'Later',
     items: [
-      'Speech. Recognising spoken Kenyan languages and reading text aloud, built from the recordings.',
+      'Speech. Recognising spoken Kenyan languages, and voices built from recordings of speakers who agreed to it.',
       'Open downloads of the words, sentence pairs and recordings for anyone building tools.',
       'Translation straight between two Kenyan languages, without going through Kiswahili.',
     ],

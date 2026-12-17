@@ -9,6 +9,7 @@ type State = 'idle' | 'making' | 'ready' | 'playing'
 
 const PROBLEM: Record<string, string> = {
   quota: 'The voice has used its free allowance for today. Try again in a few hours.',
+  unclear: 'The voice could not say this one clearly. Try again.',
   busy: 'The voice is busy right now. Try again in a few minutes.',
 }
 

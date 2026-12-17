@@ -3,7 +3,8 @@
 # Two sets of voices, each used only where speakers accepted it in the
 # December 2026 listening test:
 #   mms   Meta's MMS voices: Kiswahili, Somali, Kikuyu. Small enough for the
-#         processor, so they cost none of the GPU allowance.
+#         processor, so they cost none of the GPU allowance. They run in
+#         their own process (mms_worker.py says why).
 #   omni  OmniVoice (k2-fsa): Dholuo, Kalenjin, Taita, Kamba. Needs the GPU.
 #         The voice is invented from a description, never copied from a person.
 # Both are CC BY-NC 4.0, so clips are free, unsold and labelled.
@@ -13,24 +14,62 @@
 
 import base64
 import io
+import json
+import os
+import subprocess
+import sys
+import threading
 
 import gradio as gr
 import soundfile as sf
 import spaces
 import torch
 from omnivoice import OmniVoice
-from transformers import AutoTokenizer, VitsModel
 
 from sound import even_loudness, is_speech
 
-MMS = {"sw": "facebook/mms-tts-swh", "som": "facebook/mms-tts-som", "ki": "facebook/mms-tts-kik"}
+MMS = ["sw", "som", "ki"]
 OMNI = {"luo": "Luo", "kal": "Kalenjin", "dav": "Taita", "kam": "Kamba"}
 VOICE = "female, young adult, moderate pitch"
 MAX_CHARS = 400
 # Several tries at once: some come out as a rumble, and the first good one is kept.
-TRIES = 3
+# Some Dholuo sentences fail six times running, so up to four rounds of five.
+TRIES = 5
+ROUNDS = 4
 
-mms = {code: (AutoTokenizer.from_pretrained(name), VitsModel.from_pretrained(name).eval()) for code, name in MMS.items()}
+
+class MmsWorker:
+    def __init__(self):
+        self.lock = threading.Lock()
+        self._start()
+
+    def _start(self):
+        self.process = subprocess.Popen(
+            [sys.executable, os.path.join(os.path.dirname(os.path.abspath(__file__)), "mms_worker.py")],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            text=True,
+            encoding="utf-8",
+            bufsize=1,
+            env={**os.environ, "CUDA_VISIBLE_DEVICES": ""},
+        )
+        if not self.process.stdout.readline():
+            raise RuntimeError("The MMS worker did not start")
+
+    def speak(self, text, language):
+        with self.lock:
+            if self.process.poll() is not None:
+                self._start()
+            self.process.stdin.write(json.dumps({"text": text, "language": language}) + "\n")
+            answer = json.loads(self.process.stdout.readline() or '{"error": "worker stopped"}')
+        if "error" in answer:
+            raise gr.Error(answer["error"])
+        audio, rate = sf.read(answer["path"], dtype="float32")
+        os.remove(answer["path"])
+        return audio, rate
+
+
+mms = MmsWorker()
 omni = OmniVoice.from_pretrained("k2-fsa/OmniVoice", device_map="cuda", dtype=torch.float16)
 
 
@@ -46,7 +85,7 @@ def _gpu_seconds(text, language):
 
 @spaces.GPU(duration=_gpu_seconds)
 def _omni(text, language):
-    for _ in range(2):
+    for _ in range(ROUNDS):
         clips = omni.generate(text=[text] * TRIES, language=[language] * TRIES, instruct=[VOICE] * TRIES)
         for clip in clips:
             if is_speech(clip, omni.sampling_rate, text):
@@ -55,20 +94,15 @@ def _omni(text, language):
 
 
 def speak(text: str, language: str) -> str:
-    """One sentence in, one MP3 out as base64."""
+    """One sentence in, one MP3 out as base64. Empty when no try was clear enough."""
     text = " ".join(str(text or "").split())
     if not text or len(text) > MAX_CHARS:
         raise gr.Error(f"1 to {MAX_CHARS} characters")
     if language in MMS:
-        tokenizer, model = mms[language]
-        with torch.inference_mode():
-            audio = model(**tokenizer(text, return_tensors="pt")).waveform[0].numpy()
-        return _mp3(audio, model.config.sampling_rate)
+        return _mp3(*mms.speak(text, language))
     if language in OMNI:
         audio = _omni(text, OMNI[language])
-        if audio is None:
-            raise gr.Error("No usable clip")
-        return _mp3(audio, omni.sampling_rate)
+        return _mp3(audio, omni.sampling_rate) if audio is not None else ""
     raise gr.Error("No voice for this language")
 
 

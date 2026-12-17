@@ -278,6 +278,14 @@ export default async function GuidelinesPage() {
             their own sentence. Once a reviewer accepts it, it joins the dataset under the licence
             below and helps train the next version.
           </p>
+          <p className="mt-4 text-ink-700">
+            The Listen button reads a machine translation aloud with a computer voice. Speakers
+            listened to each voice before we used it. Kiswahili, Somali and Kikuyu use Meta&apos;s
+            MMS voices. Dholuo, Kalenjin, Taita and Kamba use OmniVoice, with voices it makes up
+            rather than copies from a person. Both are licensed for non-commercial use, so the
+            clips follow the same rules as the translations, and they are kept apart from
+            recordings of real speakers.
+          </p>
         </section>
 
         <section className="mb-16">

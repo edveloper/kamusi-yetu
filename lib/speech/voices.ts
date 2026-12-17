@@ -4,7 +4,7 @@
 // saved into the dictionary. The voices run in services/voice-space/.
 
 // Turn on once the voice Space is running and sql/127 has been applied.
-export const SPEECH_LIVE: boolean = false
+export const SPEECH_LIVE: boolean = true
 
 // Also the key for saved clips, so changing a name starts fresh ones.
 const MMS = 'mms@1'

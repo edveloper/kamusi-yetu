@@ -15,7 +15,7 @@ export const metadata: Metadata = {
 }
 
 const EMAIL = CONTACT.hello
-const EFFECTIVE_DATE = '21 November 2026'
+const EFFECTIVE_DATE = '17 December 2026'
 
 type Section = { heading: string; body: React.ReactNode }
 
@@ -65,7 +65,9 @@ const SECTIONS: Section[] = [
           translation service, which runs on Hugging Face. The text and its translation are then
           saved, without your name or account, so the same request is answered instantly next
           time. Please do not type anything private into the translator. When it cannot answer, we
-          count that by day and language, without keeping the text.
+          count that by day and language, without keeping the text. If you press Listen, the
+          translation is read aloud by a computer voice that also runs on Hugging Face, and the
+          clip is saved the same way, without your name or account.
         </li>
         <li>
           <strong>How the site is used, only if you agree.</strong> If you allow analytics in the
@@ -143,8 +145,8 @@ const SECTIONS: Section[] = [
             <strong>Vercel</strong> hosts the website.
           </li>
           <li>
-            <strong>Hugging Face</strong> runs the machine translator. It receives the text to be
-            translated, never your account details.
+            <strong>Hugging Face</strong> runs the machine translator and the computer voices. It
+            receives the text to be translated or read aloud, never your account details.
           </li>
           <li>
             <strong>Google</strong> provides the analytics.
@@ -173,7 +175,7 @@ const SECTIONS: Section[] = [
         </li>
         <li>Unanswered searches, for as long as they help decide what to add next.</li>
         <li>
-          Saved machine translations, while they help answer repeat requests and check how well
+          Saved machine translations and their clips, while they help answer repeat requests and check how well
           the translator is doing.
         </li>
       </ul>
