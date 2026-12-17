@@ -465,13 +465,13 @@ img {
   }
 }
 
-/* The language ticker. Duplicated content inside, so -50% loops seamlessly. */
+/* The language ticker. Duplicated content inside, so -50% loops seamlessly.
+ * LanguageMarquee sets the duration from the number of names. */
 .marquee {
   display: flex;
   width: max-content;
   animation: lk-marquee 48s linear infinite;
 }
-.marquee-slow { animation-duration: 76s; }
 .marquee-reverse { animation-direction: reverse; }
 .marquee-host:hover .marquee { animation-play-state: paused; }
 
