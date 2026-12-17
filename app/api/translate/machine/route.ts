@@ -75,7 +75,8 @@ export async function POST(req: Request) {
     const quota = /quota/i.test(err instanceof Error ? err.message : '')
     return failed(quota ? 'quota' : 'unavailable', 503)
   }
-  if (!translation) return failed('unavailable', 503)
+  // The model got stuck repeating itself, twice. Nothing is saved.
+  if (!translation) return NextResponse.json({ error: 'stuck' }, { status: 422 })
 
   const { data: stored } = await supabase
     .from('machine_translations')

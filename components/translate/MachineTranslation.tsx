@@ -19,7 +19,7 @@ type Props = { q: string; from: string; to: string; fromName: string; toName: st
 type State =
   | { kind: 'loading' }
   | { kind: 'done'; id: string | null; translation: string }
-  | { kind: 'failed'; busy: boolean; quota: boolean }
+  | { kind: 'failed'; busy: boolean; quota: boolean; stuck?: boolean }
 
 export default function MachineTranslation({ q, from, to, fromName, toName }: Props) {
   const { user } = useAuth()
@@ -44,7 +44,7 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
         const json = await res.json().catch(() => ({}))
         if (cancelled) return
         if (res.ok && json.translation) setState({ kind: 'done', id: json.id ?? null, translation: json.translation })
-        else setState({ kind: 'failed', busy: res.status === 429, quota: json.error === 'quota' })
+        else setState({ kind: 'failed', busy: res.status === 429, quota: json.error === 'quota', stuck: json.error === 'stuck' })
       })
       .catch(() => !cancelled && setState({ kind: 'failed', busy: false, quota: false }))
     return () => {
@@ -83,6 +83,8 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
           ? 'The machine translator has used its free allowance for today. Try again in a few hours.'
           : state.busy
             ? 'The machine translator is busy right now. Try again in a few minutes.'
+            : state.stuck
+              ? 'The machine translator could not work this one out. Try a shorter or simpler sentence.'
             : 'The machine translator is not answering right now. Try again later.'}
       </div>
     )

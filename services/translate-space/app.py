@@ -14,6 +14,8 @@ import spaces
 import torch
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
 
+from loops import got_stuck
+
 MODEL_ID = os.environ.get("MODEL_ID", "facebook/nllb-200-distilled-1.3B")
 # A branch of the model repo, e.g. "run2"; empty means the main branch.
 MODEL_REVISION = os.environ.get("MODEL_REVISION") or None
@@ -49,17 +51,35 @@ model.eval()
 KNOWN = {code for code, nllb in LANGS.items() if tokenizer.convert_tokens_to_ids(nllb) != tokenizer.unk_token_id}
 
 
-def _generate(lines, source, target):
+def _run(lines, source, target, **extra):
     tokenizer.src_lang = LANGS[source]
     inputs = tokenizer(lines, return_tensors="pt", padding=True, truncation=True, max_length=256).to("cuda")
     with torch.inference_mode():
         output = model.generate(
             **inputs,
             forced_bos_token_id=tokenizer.convert_tokens_to_ids(LANGS[target]),
-            max_new_tokens=256,
+            # Room for a longer language, but not for endless repeats.
+            max_new_tokens=min(256, 20 + 3 * inputs["input_ids"].shape[1]),
             num_beams=4,
+            **extra,
         )
     return tokenizer.batch_decode(output, skip_special_tokens=True)
+
+
+def _generate(lines, source, target):
+    """Translate, and where the model got stuck repeating itself try again with
+    repeats forbidden. A line still stuck comes back empty, never as a loop."""
+    kept = [i for i, line in enumerate(lines) if line]
+    result = [""] * len(lines)
+    if kept:
+        for i, text in zip(kept, _run([lines[i] for i in kept], source, target)):
+            result[i] = text
+    stuck = [i for i in kept if got_stuck(result[i], lines[i])]
+    if stuck:
+        again = _run([lines[i] for i in stuck], source, target, no_repeat_ngram_size=3, repetition_penalty=1.2)
+        for i, text in zip(stuck, again):
+            result[i] = "" if got_stuck(text, lines[i]) else text
+    return result
 
 
 def _gpu_seconds(text: str, source: str, target: str) -> int:

@@ -8,7 +8,7 @@ export const SPEECH_LIVE: boolean = true
 
 // Also the key for saved clips, so changing a name starts fresh ones.
 const MMS = 'mms@1'
-const OMNI = 'omnivoice@1'
+const OMNI = 'omnivoice@2'
 const VOICES: Record<string, string> = {
   sw: MMS,
   som: MMS,
