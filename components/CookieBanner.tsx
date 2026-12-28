@@ -14,7 +14,7 @@ import {
 // look the same on purpose: saying no should be as easy as saying yes.
 
 const BUTTON =
-  'border border-ink-500 px-5 py-2.5 text-sm font-semibold text-paper transition-colors hover:border-paper'
+  'min-h-10 border border-ink-500 px-4 text-sm font-semibold text-paper transition-colors hover:border-paper'
 
 export function CookieBanner() {
   const choice = useSyncExternalStore(
@@ -33,16 +33,16 @@ export function CookieBanner() {
       aria-label="Cookie choice"
       className="fixed inset-x-0 bottom-0 z-50 border-t border-ink-800 bg-ink-900 text-paper shadow-2xl"
     >
-      <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-5 sm:px-6 md:flex-row md:items-center md:justify-between">
-        <p className="max-w-2xl text-[0.9375rem] leading-relaxed text-ink-300">
-          May we use analytics cookies to see which pages help people? They tell us nothing about
-          who you are, and the site works the same either way. Read more in our{' '}
+      {/* Kept to one slim bar: on a phone the old one covered half the screen,
+        * often right over the translation someone had just asked for. */}
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-2.5 px-4 py-3 sm:px-6">
+        <p className="text-sm leading-snug text-ink-300">
+          May we count visits with analytics cookies? They never identify you.{' '}
           <Link href="/privacy" className="font-semibold text-paper underline underline-offset-2">
-            privacy notice
+            Privacy
           </Link>
-          .
         </p>
-        <div className="flex shrink-0 gap-3">
+        <div className="flex shrink-0 gap-2">
           <button type="button" onClick={() => saveAnalyticsChoice('denied')} className={BUTTON}>
             No Thanks
           </button>

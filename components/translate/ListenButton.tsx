@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 
 // Reads a machine translation aloud (app/api/speech). The clip is made on the
-// first press and saved, so later presses are quick.
+// first press and saved, so later presses are quick. While it plays, five bars
+// move inside the button, so it is clear where the sound is coming from.
 
 type State = 'idle' | 'making' | 'ready' | 'playing'
 
@@ -84,26 +85,33 @@ export default function ListenButton({ id }: { id: string }) {
   }
 
   return (
-    <div className="mt-4">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <button
-          type="button"
-          onClick={press}
-          aria-disabled={state === 'making'}
-          className="border border-ink-900 px-4 py-2 text-sm font-semibold text-ink-900 hover:bg-ink-900 hover:text-paper"
-        >
-          {state === 'making' ? 'Preparing' : state === 'playing' ? 'Stop' : 'Listen'}
-        </button>
-        <span className="label text-ink-500">Computer voice</span>
-      </div>
-      <div aria-live="polite">
-        {slow && (
-          <p className="mt-2 text-sm text-ink-500">
-            The voice sleeps when it is quiet. Waking it can take a minute or two.
-          </p>
+    <>
+      <button
+        type="button"
+        onClick={press}
+        aria-disabled={state === 'making'}
+        aria-label={state === 'playing' ? 'Stop' : 'Listen, computer voice'}
+        className={`answer-action ${state === 'playing' ? 'answer-action-on' : ''}`}
+      >
+        {state === 'playing' ? (
+          <span className="wave-live flex h-4 items-center gap-[2px]" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((i) => (
+              <i key={i} className="block h-full w-[3px] bg-current" style={{ animationDelay: `${i * 110}ms` }} />
+            ))}
+          </span>
+        ) : (
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M2 6v4h3l4 3V3L5 6H2Z" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" />
+            <path d="M11.5 5.5a3.5 3.5 0 0 1 0 5M13.5 3.5a6.4 6.4 0 0 1 0 9" stroke="currentColor" strokeWidth="1.5" />
+          </svg>
         )}
-        {error && <p className="mt-2 text-sm font-semibold text-signal-700">{error}</p>}
-      </div>
-    </div>
+        {state === 'making' ? 'Preparing' : state === 'playing' ? 'Stop' : 'Listen'}
+      </button>
+      {(slow || error) && (
+        <p aria-live="polite" className={`basis-full text-sm ${error ? 'font-semibold text-signal-700' : 'text-ink-500'}`}>
+          {error || 'The voice sleeps when it is quiet. Waking it can take a minute or two.'}
+        </p>
+      )}
+    </>
   )
 }

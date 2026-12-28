@@ -1,12 +1,12 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { Fragment, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/lib/contexts/AuthContext'
 import { machinePairIsEarly } from '@/lib/translation/machine'
 import { SPEECH_LIVE, canSpeak } from '@/lib/speech/voices'
-import ListenButton from './ListenButton'
+import AnswerActions from './AnswerActions'
 
 const EARLY_NOTE =
   'This language is new to the translator and it is still learning. Expect more mistakes, and tell us when it gets one wrong. Every correction helps it improve.'
@@ -78,7 +78,7 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
 
   if (state.kind === 'failed') {
     return (
-      <div className="mt-10 border border-ink-200 px-5 py-4 text-sm text-ink-600">
+      <div className="border border-ink-200 px-5 py-4 text-sm text-ink-600">
         {state.quota
           ? 'The machine translator has used its free allowance for today. Try again in a few hours.'
           : state.busy
@@ -91,8 +91,8 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
   }
 
   return (
-    <section aria-label="Machine translation" className="mt-10 border-2 border-ink-900 px-5 py-5 sm:px-6">
-      <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1">
+    <section aria-label="Machine translation" aria-busy={state.kind === 'loading'} className="answer-card px-5 py-5 sm:px-7 sm:py-6">
+      <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="border border-ink-900 bg-ink-900 px-2.5 py-1 text-xs font-semibold text-paper">
           Machine Translation
         </span>
@@ -102,29 +102,42 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
           </span>
         )}
         <span className="label text-ink-500">
-          {fromName} to {toName} · not checked by a speaker
+          {fromName} to {toName}
         </span>
       </div>
 
       {state.kind === 'loading' ? (
         <div aria-live="polite">
-          <p className="text-lg text-ink-500">Translating</p>
+          <p className="sr-only">Translating</p>
+          <div className="answer-skeleton space-y-3" aria-hidden="true">
+            <i style={{ width: '86%' }} />
+            <i style={{ width: '58%' }} />
+          </div>
           {slow && (
-            <p className="mt-2 text-sm text-ink-500">
+            <p className="mt-4 text-sm text-ink-500">
               The translator sleeps when it is quiet. Waking it can take a minute.
             </p>
           )}
         </div>
       ) : (
         <>
-          <p className="break-words text-2xl font-semibold text-ink-900 sm:text-3xl" lang={to}>
-            {state.translation}
+          <p className="answer-words break-words text-2xl font-semibold leading-snug text-ink-900 sm:text-3xl" lang={to}>
+            {state.translation.split(' ').map((word, i) => (
+              <Fragment key={i}>
+                <span style={{ '--w': i } as React.CSSProperties}>{word}</span>{' '}
+              </Fragment>
+            ))}
           </p>
-          {SPEECH_LIVE && state.id && canSpeak(state.translation, to) && <ListenButton id={state.id} />}
-          <p className="mt-4 max-w-xl text-sm text-ink-600">
-            By NLLB-200, a translation model from Meta, adapted by LughaKonnect with sentence pairs
-            from AfriVoices-KE, KenTrans and thinkKenya. It is often close and sometimes badly wrong,
-            so check anything important with a speaker.
+          <div className="mt-5">
+            <AnswerActions
+              text={state.translation}
+              listenId={SPEECH_LIVE && state.id && canSpeak(state.translation, to) ? state.id : null}
+            />
+          </div>
+          <p className="mt-5 max-w-xl text-sm text-ink-600">
+            Not checked by a speaker. Made by NLLB-200, a translation model from Meta, adapted by
+            LughaKonnect with sentence pairs from AfriVoices-KE, KenTrans and thinkKenya. It is often
+            close and sometimes badly wrong, so check anything important with a speaker.
           </p>
           {early && (
             <p className="mt-2 max-w-xl text-sm text-ink-600">

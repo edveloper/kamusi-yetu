@@ -11,6 +11,7 @@ import MachineTranslation from '@/components/translate/MachineTranslation'
 import type { TranslationPath } from '@/lib/translation/pipeline'
 import TranslateControls from '@/components/translate/TranslateControls'
 import Waveform from '@/components/ui/Waveform'
+import AnswerActions from '@/components/translate/AnswerActions'
 
 // A translation is now a location, not a transient client state. /translate?
 // from=luo&to=en&q=Aheri can be linked, sent to someone and read by a crawler,
@@ -169,7 +170,12 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
         </div>
       </header>
 
-      <main className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
+      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
+        {q && (
+          <h1 className="sr-only">
+            {toLang?.name ?? to} translation of &ldquo;{q}&rdquo;
+          </h1>
+        )}
         {/* ------------------------------------------------------ the answer */}
         {q && best && (
           <section aria-label="Translation">
@@ -193,7 +199,9 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
               <div className="land land-late mt-4 max-w-2xl">
                 <p className="label mb-2 text-ink-500">
                   {summary.language?.name}
-                  {summary.language?.native_name ? ` · ${summary.language.native_name}` : ''}
+                  {summary.language?.native_name && summary.language.native_name !== summary.language.name
+                    ? ` · ${summary.language.native_name}`
+                    : ''}
                   {summary.partOfSpeech ? ` · ${summary.partOfSpeech}` : ''}
                 </p>
                 {summary.definition && (
@@ -227,7 +235,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                   key={path}
                   className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600"
                 >
-                  Also {PATH_LABEL[path].toLowerCase()}
+                  Also {PATH_LABEL[path].charAt(0).toLowerCase() + PATH_LABEL[path].slice(1)}
                 </span>
               ))}
               {best.match_kind === 'phrase' && (
@@ -238,6 +246,10 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
             <p className="land land-late mt-3 max-w-xl text-[0.9375rem] text-ink-600">
               {PATH_NOTE[best.path_type]}
             </p>
+
+            <div className="land land-late mt-5">
+              <AnswerActions text={best.translation} />
+            </div>
 
             {recordings.length > 0 && (
               <div className="mt-8 border-t border-ink-200 pt-6">
@@ -302,17 +314,30 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
         {/* --------------------------------------------------------- sentence */}
         {sentence && (
           <section aria-label="Sentence help">
-            <p className="label mb-3 text-signal-500">Not recorded as a whole yet</p>
-            <p className="display max-w-2xl text-3xl text-ink-900 sm:text-4xl">
-              No checked {toLang?.name} translation for this sentence yet
-            </p>
-            <p className="mt-5 max-w-xl text-ink-700">
-              This dictionary translates words and set phrases that speakers have checked.
-              {machineBox ? ' Below is a machine translation, then each word on its own' : ' Here is each word on its own'}
-              {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
-            </p>
-
-            {machineBox}
+            {/* The machine translation is the answer, so it comes first. Without
+              * one, saying plainly that there is no answer is the answer. */}
+            {machineBox ? (
+              <>
+                {machineBox}
+                <p className="mt-6 max-w-xl text-[0.9375rem] text-ink-600">
+                  No speaker has checked a {toLang?.name} translation of this whole sentence yet.
+                  Below is each word on its own
+                  {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
+                </p>
+              </>
+            ) : (
+              <>
+                <p className="label mb-3 text-signal-500">Not recorded as a whole yet</p>
+                <p className="display max-w-2xl text-3xl text-ink-900 sm:text-4xl">
+                  No checked {toLang?.name} translation for this sentence yet
+                </p>
+                <p className="mt-5 max-w-xl text-ink-700">
+                  This dictionary translates words and set phrases that speakers have checked.
+                  Here is each word on its own
+                  {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
+                </p>
+              </>
+            )}
 
             {breakdown.length > 0 && (
               <div className="mt-10">
@@ -475,7 +500,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                 Search every language
               </Link>
             </div>
-            {machineBox}
+            {machineBox && <div className="mt-10">{machineBox}</div>}
           </section>
         )}
 

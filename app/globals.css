@@ -883,3 +883,56 @@ img {
   .dropdown-chevron { transition: none; }
 }
 
+
+
+/* ===========================================================================
+ * Translate
+ *
+ * The answer card. A crimson rule across the top marks Translate's place
+ * colour, so the answer is the first thing the eye lands on. Its words arrive
+ * one after another, like the typed headlines elsewhere in Eddie's work, and
+ * simply sit there for anyone who prefers no motion.
+ * ------------------------------------------------------------------------- */
+.answer-card {
+  border: 1px solid var(--color-ink-200);
+  border-top: 3px solid var(--color-signal-500);
+  background: var(--color-card);
+}
+.answer-words > span {
+  display: inline-block;
+  animation: lk-word 420ms cubic-bezier(.2,.75,.25,1) both;
+  animation-delay: calc(var(--w) * 45ms);
+}
+@keyframes lk-word {
+  from { opacity: 0; transform: translateY(.35em); }
+  to   { opacity: 1; transform: none; }
+}
+.answer-skeleton > i {
+  display: block;
+  height: 1.6rem;
+  background: linear-gradient(90deg, var(--color-ink-100) 25%, var(--color-ink-50) 50%, var(--color-ink-100) 75%);
+  background-size: 200% 100%;
+  animation: lk-shimmer 1.3s linear infinite;
+}
+@keyframes lk-shimmer { to { background-position: -200% 0; } }
+
+/* Listen, Copy and Share. Big enough to hit with a thumb. */
+.answer-action {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid var(--color-ink-300);
+  padding: 0 .95rem;
+  font-size: .875rem;
+  font-weight: 600;
+  color: var(--color-ink-800);
+  transition: border-color 150ms, background-color 150ms, color 150ms;
+}
+.answer-action:hover { border-color: var(--color-ink-900); }
+.answer-action:focus-visible { outline: 2px solid var(--color-signal-500); outline-offset: 2px; }
+.answer-action-on { border-color: var(--color-signal-500); color: var(--color-signal-700); }
+
+@media (prefers-reduced-motion: reduce) {
+  .answer-words > span, .answer-skeleton > i { animation: none; }
+}
