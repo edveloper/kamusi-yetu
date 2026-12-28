@@ -155,58 +155,117 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
     best?.target_entry_id ? getEntrySummary(best.target_entry_id) : Promise.resolve(null),
   ])
 
+  // What goes in the right-hand panel: the answer, or plainly that there is none.
+  const result = !q ? (
+    <div className="flex h-full min-h-[8rem] flex-col justify-center">
+      <p className="text-xl text-ink-400">The translation appears here.</p>
+      <p className="mt-2 max-w-sm text-sm text-ink-500">
+        A word, a phrase or a whole sentence. Tap a coloured bar to change language.
+      </p>
+    </div>
+  ) : best ? (
+    <div>
+      {best.target_entry_id ? (
+        <Link
+          href={`/entry/${best.target_entry_id}`}
+          className="vt-answer land headword block break-words text-5xl text-ink-900 transition-colors hover:text-signal-600 sm:text-6xl"
+          lang={to}
+        >
+          {best.translation}
+        </Link>
+      ) : (
+        <p className="vt-answer land headword break-words text-5xl text-ink-900 sm:text-6xl" lang={to}>
+          {best.translation}
+        </p>
+      )}
+      <div className="land land-late mt-4 flex flex-wrap items-center gap-x-2 gap-y-2">
+        <span className="border border-ink-900 bg-ink-900 px-2.5 py-1 text-xs font-semibold text-paper">
+          {PATH_LABEL[best.path_type]}
+        </span>
+        {(best.via_paths ?? []).slice(1).map((path) => (
+          <span key={path} className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">
+            Also {PATH_LABEL[path].charAt(0).toLowerCase() + PATH_LABEL[path].slice(1)}
+          </span>
+        ))}
+      </div>
+      <p className="land land-late mt-3 max-w-md text-sm text-ink-600">{PATH_NOTE[best.path_type]}</p>
+      <div className="land land-late mt-4">
+        <AnswerActions text={best.translation} />
+      </div>
+    </div>
+  ) : suggestions.length > 0 ? (
+    <div>
+      <p className="vt-answer land headword break-words text-5xl text-ink-900 sm:text-6xl" lang={to}>
+        {suggestions[0].translation}
+      </p>
+      <div className="land land-late mt-4 flex flex-wrap items-center gap-2">
+        <span className="border border-signal-500 px-2.5 py-1 text-xs font-semibold text-signal-600">Suggested Word</span>
+        {suggestions[0].via && (
+          <span className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">
+            {suggestions[0].via === 'swahili' ? 'Via Kiswahili' : 'Via English'}
+          </span>
+        )}
+      </div>
+      <p className="land land-late mt-3 max-w-md text-sm text-ink-600">{SUGGESTED_NOTE}</p>
+      <div className="land land-late mt-4">
+        <AnswerActions text={suggestions[0].translation} />
+      </div>
+    </div>
+  ) : machineBox ? (
+    machineBox
+  ) : outcome && !outcome.ok ? (
+    <p role="alert" className="text-sm font-semibold text-signal-700">{outcome.error}</p>
+  ) : (
+    <div>
+      <p className="label mb-2 text-signal-600">Not recorded yet</p>
+      <p className="display text-3xl text-ink-900">
+        {sentence ? `No checked ${toLang?.name} translation yet` : `No ${toLang?.name} word for ${q} yet`}
+      </p>
+      <p className="mt-3 max-w-md text-sm text-ink-600">
+        {sentence
+          ? 'Below is each word on its own, and real sentences like it.'
+          : 'That is a real gap, not an error. We have written it down.'}
+      </p>
+      {!sentence && (
+        <Link href={`/contribute/gaps?lang=${encodeURIComponent(to)}`} className="tr-go mt-5 inline-flex items-center">
+          Add it in {toLang?.name}
+        </Link>
+      )}
+    </div>
+  )
+
   return (
     <div className="min-h-screen bg-paper">
-      {/* ---------------------------------------------------------- controls */}
-      <header className="border-b border-ink-900 bg-ink-900 text-paper">
-        <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6 md:py-14">
-          <p className="mark label mb-5 text-signal-300">Translate</p>
-          {!q && (
-            <h1 className="display mb-8 max-w-2xl text-4xl sm:text-5xl">
-              Between any two Kenyan languages, not just to English
-            </h1>
-          )}
-          <TranslateControls languages={languages} from={from} to={to} q={q} />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6 sm:py-10">
-        {q && (
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
+        {q ? (
           <h1 className="sr-only">
             {toLang?.name ?? to} translation of &ldquo;{q}&rdquo;
           </h1>
+        ) : (
+          <div className="mb-8 max-w-3xl sm:mb-10">
+            <p className="mark label mb-4 text-signal-600">Translate</p>
+            <h1 className="display text-4xl text-ink-900 sm:text-6xl">
+              Between <span className="brush">any two</span> Kenyan languages, not just to English
+            </h1>
+          </div>
         )}
-        {/* ------------------------------------------------------ the answer */}
-        {q && best && (
-          <section aria-label="Translation">
-            <p className="label mb-3 text-ink-500">
-              {fromLang?.name} to {toLang?.name}
-            </p>
-            {best.target_entry_id ? (
-              <Link
-                href={`/entry/${best.target_entry_id}`}
-                className="vt-answer land headword group block break-words text-5xl text-ink-900 transition-colors hover:text-signal-600 sm:text-6xl md:text-7xl"
-              >
-                {best.translation}
-              </Link>
-            ) : (
-              <p className="vt-answer land headword break-words text-5xl text-ink-900 sm:text-6xl md:text-7xl">
-                {best.translation}
-              </p>
-            )}
 
+        <TranslateControls languages={languages} from={from} to={to} q={q} result={result} />
+
+        <div className="mx-auto max-w-4xl">
+        {/* ------------------------------------------- about the answer */}
+        {q && best && (summary || recordings.length > 0) && (
+          <section aria-label="About this word" className="mt-14">
             {summary && (
-              <div className="land land-late mt-4 max-w-2xl">
-                <p className="label mb-2 text-ink-500">
+              <div className="max-w-2xl">
+                <p className="mark label mb-3 text-ink-600">
                   {summary.language?.name}
                   {summary.language?.native_name && summary.language.native_name !== summary.language.name
                     ? ` · ${summary.language.native_name}`
                     : ''}
                   {summary.partOfSpeech ? ` · ${summary.partOfSpeech}` : ''}
                 </p>
-                {summary.definition && (
-                  <p className="definition text-ink-800">{summary.definition}</p>
-                )}
+                {summary.definition && <p className="definition text-ink-800">{summary.definition}</p>}
                 {(summary.english || summary.swahili) && (
                   <dl className="mt-4 flex flex-wrap gap-x-10 gap-y-2">
                     {summary.english && (
@@ -225,46 +284,15 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                 )}
               </div>
             )}
-
-            <div className="land land-late mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="border border-ink-900 bg-ink-900 px-2.5 py-1 text-xs font-semibold text-paper">
-                {PATH_LABEL[best.path_type]}
-              </span>
-              {(best.via_paths ?? []).slice(1).map((path) => (
-                <span
-                  key={path}
-                  className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600"
-                >
-                  Also {PATH_LABEL[path].charAt(0).toLowerCase() + PATH_LABEL[path].slice(1)}
-                </span>
-              ))}
-              {best.match_kind === 'phrase' && (
-                <span className="label text-ink-500">Phrase</span>
-              )}
-            </div>
-
-            <p className="land land-late mt-3 max-w-xl text-[0.9375rem] text-ink-600">
-              {PATH_NOTE[best.path_type]}
-            </p>
-
-            <div className="land land-late mt-5">
-              <AnswerActions text={best.translation} />
-            </div>
-
             {recordings.length > 0 && (
               <div className="mt-8 border-t border-ink-200 pt-6">
                 <h2 className="mark label mb-3 text-ink-600">Hear it</h2>
                 <Waveform
                   src={recordings[0].url}
-                  caption={
-                    recordings[0].speakerType === 'native'
-                      ? 'First-language speaker'
-                      : recordings[0].speakerType ?? undefined
-                  }
+                  caption={recordings[0].speakerType === 'native' ? 'First-language speaker' : recordings[0].speakerType ?? undefined}
                 />
               </div>
             )}
-
           </section>
         )}
 
@@ -274,73 +302,42 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
             <h2 className="mark label mb-4 text-ink-600">Other candidates</h2>
             <ul className="stagger border-t border-ink-200">
               {alternates.map((candidate, index) => (
-                <li
-                  key={`${candidate.translation}-${index}`}
-                  style={{ '--i': index } as React.CSSProperties}
-                  className="border-b border-ink-200"
-                >
+                <li key={`${candidate.translation}-${index}`} style={{ '--i': index } as React.CSSProperties} className="border-b border-ink-200">
                   {candidate.target_entry_id ? (
                     <Link
                       href={`/entry/${candidate.target_entry_id}`}
                       className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5 transition-colors hover:bg-paper-warm"
                     >
-                      <span className="text-xl font-semibold text-ink-900">
-                        {candidate.translation}
-                      </span>
-                      <span className="label text-ink-500">
-                        {PATH_LABEL[candidate.path_type]}
-                      </span>
+                      <span className="text-xl font-semibold text-ink-900">{candidate.translation}</span>
+                      <span className="label text-ink-500">{PATH_LABEL[candidate.path_type]}</span>
                     </Link>
                   ) : (
                     <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5">
-                      <span className="text-xl font-semibold text-ink-900">
-                        {candidate.translation}
-                      </span>
-                      <span className="label text-ink-500">
-                        {PATH_LABEL[candidate.path_type]}
-                      </span>
+                      <span className="text-xl font-semibold text-ink-900">{candidate.translation}</span>
+                      <span className="label text-ink-500">{PATH_LABEL[candidate.path_type]}</span>
                     </div>
                   )}
                 </li>
               ))}
             </ul>
             <p className="mt-4 max-w-xl text-sm text-ink-600">
-              More than one word can be right. If you speak {toLang?.name} and one of these is
-              wrong, say so on its entry page.
+              More than one word can be right. If you speak {toLang?.name} and one of these is wrong, say so on its entry page.
             </p>
           </section>
         )}
 
         {/* --------------------------------------------------------- sentence */}
         {sentence && (
-          <section aria-label="Sentence help">
-            {/* The machine translation is the answer, so it comes first. Without
-              * one, saying plainly that there is no answer is the answer. */}
-            {machineBox ? (
-              <>
-                {machineBox}
-                <p className="mt-6 max-w-xl text-[0.9375rem] text-ink-600">
-                  No speaker has checked a {toLang?.name} translation of this whole sentence yet.
-                  Below is each word on its own
-                  {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
-                </p>
-              </>
-            ) : (
-              <>
-                <p className="label mb-3 text-signal-500">Not recorded as a whole yet</p>
-                <p className="display max-w-2xl text-3xl text-ink-900 sm:text-4xl">
-                  No checked {toLang?.name} translation for this sentence yet
-                </p>
-                <p className="mt-5 max-w-xl text-ink-700">
-                  This dictionary translates words and set phrases that speakers have checked.
-                  Here is each word on its own
-                  {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
-                </p>
-              </>
+          <section aria-label="Sentence help" className="mt-14">
+            {machineBox && (
+              <p className="max-w-xl text-[0.9375rem] text-ink-600">
+                No speaker has checked a {toLang?.name} translation of this whole sentence yet. Here is each word on its own
+                {similar.length > 0 ? ', and real sentences that say something similar.' : '.'}
+              </p>
             )}
 
             {breakdown.length > 0 && (
-              <div className="mt-10">
+              <div className="mt-8">
                 <h2 className="mark label mb-4 text-ink-600">Word by word</h2>
                 <ul className="border-t border-ink-200">
                   {breakdown.map((item, index) => (
@@ -351,10 +348,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                       <span className="break-words text-lg text-ink-700">{item.word}</span>
                       {item.translation ? (
                         item.entryId ? (
-                          <Link
-                            href={`/entry/${item.entryId}`}
-                            className="break-words text-lg font-semibold text-ink-900 hover:text-signal-600"
-                          >
+                          <Link href={`/entry/${item.entryId}`} className="break-words text-lg font-semibold text-ink-900 hover:text-signal-600">
                             {item.translation}
                           </Link>
                         ) : (
@@ -366,10 +360,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                       ) : (
                         <span className="text-sm text-ink-500">
                           Not recorded yet ·{' '}
-                          <Link
-                            href={`/contribute/gaps?lang=${encodeURIComponent(to)}`}
-                            className="font-semibold text-signal-600 underline underline-offset-2"
-                          >
+                          <Link href={`/contribute/gaps?lang=${encodeURIComponent(to)}`} className="font-semibold text-signal-600 underline underline-offset-2">
                             Add it
                           </Link>
                         </span>
@@ -377,12 +368,9 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                     </li>
                   ))}
                 </ul>
-                {wordCount > breakdown.length && (
-                  <p className="mt-3 text-sm text-ink-500">The first {breakdown.length} words only.</p>
-                )}
+                {wordCount > breakdown.length && <p className="mt-3 text-sm text-ink-500">The first {breakdown.length} words only.</p>}
                 <p className="mt-4 max-w-xl text-sm text-ink-600">
-                  This is not a translation. Word order and grammar change between languages, so
-                  read it as a guide to the parts.
+                  This is not a translation. Word order and grammar change between languages, so read it as a guide to the parts.
                 </p>
               </div>
             )}
@@ -410,9 +398,7 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                     </li>
                   ))}
                 </ul>
-                <p className="mt-4 max-w-xl text-sm text-ink-600">
-                  Chosen because they share words with yours. They may not mean the same thing.
-                </p>
+                <p className="mt-4 max-w-xl text-sm text-ink-600">Chosen because they share words with yours. They may not mean the same thing.</p>
               </div>
             )}
           </section>
@@ -420,27 +406,9 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
 
         {/* -------------------------------------------------------- suggested */}
         {q && suggestions.length > 0 && (
-          <section aria-label="Suggested translation">
-            <p className="label mb-3 text-ink-500">
-              {fromLang?.name} to {toLang?.name}
-            </p>
-            <p className="vt-answer land headword break-words text-5xl text-ink-900 sm:text-6xl md:text-7xl">
-              {suggestions[0].translation}
-            </p>
-            <div className="land land-late mt-5 flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className="border border-signal-500 px-2.5 py-1 text-xs font-semibold text-signal-600">
-                Suggested Word
-              </span>
-              {suggestions[0].via && (
-                <span className="border border-ink-300 px-2.5 py-1 text-xs font-semibold text-ink-600">
-                  {suggestions[0].via === 'swahili' ? 'Via Kiswahili' : 'Via English'}
-                </span>
-              )}
-            </div>
-            <p className="land land-late mt-3 max-w-xl text-[0.9375rem] text-ink-600">{SUGGESTED_NOTE}</p>
-
+          <section aria-label="About this suggestion" className="mt-14">
             {suggestions[0].examples.length > 0 && (
-              <div className="mt-8">
+              <div>
                 <h2 className="mark label mb-4 text-ink-600">Where it was found</h2>
                 <ul className="space-y-5 border-t border-ink-200 pt-5">
                   {suggestions[0].examples.map((example) => (
@@ -453,21 +421,21 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
                 </ul>
               </div>
             )}
-
             {suggestions.length > 1 && (
               <div className="mt-10">
                 <h2 className="mark label mb-4 text-ink-600">Other suggestions</h2>
                 <ul className="border-t border-ink-200">
-                  {suggestions.slice(1).map((s) => (
-                    <li key={s.translation} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-ink-200 py-3.5">
-                      <span className="text-xl font-semibold text-ink-900">{s.translation}</span>
-                      <span className="label text-ink-500">{s.via === 'swahili' ? 'Suggested, via Kiswahili' : s.via === 'english' ? 'Suggested, via English' : 'Suggested'}</span>
+                  {suggestions.slice(1).map((sw) => (
+                    <li key={sw.translation} className="flex flex-wrap items-baseline justify-between gap-x-6 border-b border-ink-200 py-3.5">
+                      <span className="text-xl font-semibold text-ink-900">{sw.translation}</span>
+                      <span className="label text-ink-500">
+                        {sw.via === 'swahili' ? 'Suggested, via Kiswahili' : sw.via === 'english' ? 'Suggested, via English' : 'Suggested'}
+                      </span>
                     </li>
                   ))}
                 </ul>
               </div>
             )}
-
             <p className="mt-8 max-w-xl text-sm text-ink-600">
               If you speak {toLang?.name} and know the right word,{' '}
               <Link href={`/contribute/gaps?lang=${encodeURIComponent(to)}`} className="font-semibold text-signal-600 underline underline-offset-2">
@@ -479,57 +447,38 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
         )}
 
         {/* ------------------------------------------------------------- miss */}
-        {q && results.length === 0 && !sentence && suggestions.length === 0 && (
-          <section className="land border-y-2 border-ink-900 py-12">
-            <p className="label mb-3 text-signal-500">Not recorded yet</p>
-            <p className="display max-w-2xl text-3xl text-ink-900 sm:text-4xl">
-              No {toLang?.name} word for {q} yet
+        {q && results.length === 0 && !sentence && suggestions.length === 0 && machineBox && (
+          <section className="mt-14 max-w-xl">
+            <p className="text-[0.9375rem] text-ink-700">
+              No speaker has recorded a {toLang?.name} word for {q} yet, so above is a machine translation. If you know the
+              word, you would be the first to add it.
             </p>
-            <p className="mt-5 max-w-xl text-ink-700">
-              That is a real gap, not an error. We have written it down, and if you know the
-              word you would be the first to record it.
-            </p>
-            <div className="mt-7 flex flex-wrap gap-3">
-              <Link
-                href={`/contribute/gaps?lang=${encodeURIComponent(to)}`}
-                className="btn-primary"
-              >
+            <div className="mt-5 flex flex-wrap gap-3">
+              <Link href={`/contribute/gaps?lang=${encodeURIComponent(to)}`} className="btn-primary">
                 Add it in {toLang?.name}
               </Link>
               <Link href={`/explore?q=${encodeURIComponent(q)}`} className="btn-secondary">
                 Search every language
               </Link>
             </div>
-            {machineBox && <div className="mt-10">{machineBox}</div>}
           </section>
-        )}
-
-        {outcome && !outcome.ok && (
-          <p role="alert" className="border border-signal-200 bg-signal-50 px-4 py-3 text-sm font-semibold text-signal-700">
-            {outcome.error}
-          </p>
         )}
 
         {/* -------------------------------------------------------- empty state */}
         {!q && (
-          <section>
-            <h2 className="mark display mb-3 text-2xl">Try one of these</h2>
-            <p className="mb-6 max-w-xl text-ink-700">
-              Most translation tools only go to and from English. This one moves between
-              Kenyan languages directly, using a shared meaning where both languages have
-              recorded one.
-            </p>
-            <ul className="reveal-rows border-t border-ink-200">
+          <section className="mt-16">
+            <h2 className="mark label mb-4 text-ink-600">Try one of these</h2>
+            <ul className="grid gap-3 sm:grid-cols-2">
               {[
                 { q: 'Aheri', from: 'luo', to: 'sw', gloss: 'I love you, Dholuo to Kiswahili' },
                 { q: 'maji', from: 'sw', to: 'ki', gloss: 'water, Kiswahili to Kikuyu' },
                 { q: 'Nade?', from: 'luo', to: 'en', gloss: 'a greeting, Dholuo to English' },
-                { q: 'mother', from: 'en', to: 'luo', gloss: 'English to Dholuo' },
+                { q: 'Mvua kubwa ilinyesha jana usiku.', from: 'sw', to: 'luo', gloss: 'a whole sentence, Kiswahili to Dholuo' },
               ].map((example) => (
-                <li key={`${example.q}-${example.to}`} className="border-b border-ink-200">
+                <li key={`${example.q}-${example.to}`}>
                   <Link
                     href={`/translate?from=${example.from}&to=${example.to}&q=${encodeURIComponent(example.q)}`}
-                    className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-3.5 transition-colors hover:text-signal-600"
+                    className="try-card"
                   >
                     <span className="text-lg font-semibold text-ink-900">{example.q}</span>
                     <span className="label text-ink-500">{example.gloss}</span>
@@ -542,14 +491,12 @@ export default async function TranslatePage({ searchParams }: { searchParams: Se
 
         <p className="mt-14 max-w-xl text-sm text-ink-600">
           Translation quality depends entirely on how much each language has recorded.{' '}
-          <Link
-            href="/trending"
-            className="font-semibold text-signal-600 underline underline-offset-2"
-          >
+          <Link href="/trending" className="font-semibold text-signal-600 underline underline-offset-2">
             See where the gaps are
           </Link>
           .
         </p>
+        </div>
       </main>
     </div>
   )

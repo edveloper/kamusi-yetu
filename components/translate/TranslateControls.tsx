@@ -1,38 +1,40 @@
 'use client'
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
-import Dropdown, { type DropdownOption } from '@/components/ui/Dropdown'
 import { searchSuggestions, type EntrySuggestion } from '@/lib/api/entries'
 import type { TranslatableLanguage } from '@/lib/public-site'
 import { MACHINE_MAX_CHARS } from '@/lib/translation/machine'
+import LanguageChooser from './LanguageChooser'
 
 /**
- * The controls, and a typeahead over the source language.
+ * The translator: two panels, what you wrote and what it means, each topped by
+ * its language's colour. The result panel is filled on the server (`result`).
  *
  * The typeahead is not a convenience. Translating a word the source language
  * does not have runs the whole engine to arrive at nothing, and the miss then
  * gets attributed to the target language, which is wrong. Suggesting from the
- * source as you type answers that before a request is made, and when there is
- * genuinely nothing it says so at the point the person can still do something
- * about it.
+ * source as you type answers that before a request is made.
  */
 export default function TranslateControls({
   languages,
   from,
   to,
   q,
+  result,
 }: {
   languages: TranslatableLanguage[]
   from: string
   to: string
   q: string
+  result: ReactNode
 }) {
   const router = useRouter()
   const [text, setText] = useState(q)
   const [source, setSource] = useState(from)
   const [target, setTarget] = useState(to)
+  const [turned, setTurned] = useState(false)
 
   const [hints, setHints] = useState<EntrySuggestion[]>([])
   const [checking, setChecking] = useState(false)
@@ -57,7 +59,7 @@ export default function TranslateControls({
       if (t) params.set('to', t)
       if (query.trim()) params.set('q', query.trim())
       setOpen(false)
-      router.push(`/translate?${params.toString()}`)
+      router.push(`/translate?${params.toString()}`, { scroll: false })
     },
     [router, source, target, text]
   )
@@ -98,12 +100,6 @@ export default function TranslateControls({
     return () => document.removeEventListener('mousedown', onClick)
   }, [])
 
-  const swap = () => {
-    setSource(target)
-    setTarget(source)
-    go({ from: target, to: source })
-  }
-
   // The box grows with the text, so a whole sentence stays in view.
   useEffect(() => {
     const box = textRef.current
@@ -112,9 +108,28 @@ export default function TranslateControls({
     box.style.height = `${box.scrollHeight}px`
   }, [text])
 
+  const swap = () => {
+    setTurned((t) => !t)
+    setSource(target)
+    setTarget(source)
+    go({ from: target, to: source })
+  }
+
+  // Choosing the language already on the other side swaps the two, rather
+  // than asking for a translation from a language into itself.
+  const chooseSource = (code: string) => {
+    if (code === target) return swap()
+    setSource(code)
+    go({ from: code })
+  }
+  const chooseTarget = (code: string) => {
+    if (code === source) return swap()
+    setTarget(code)
+    go({ to: code })
+  }
+
   const onKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    // Enter translates, as it did when this was one line. Shift and Enter
-    // starts a new line.
+    // Enter translates. Shift and Enter starts a new line.
     if (event.key === 'Enter' && !event.shiftKey && !(open && hints.length > 0 && active >= 0)) {
       event.preventDefault()
       go({})
@@ -137,18 +152,6 @@ export default function TranslateControls({
     }
   }
 
-  // Both pickers list the same languages, so the options are built once. The
-  // native name is the second line, because someone looking for their own
-  // language looks for the name they call it, not the English one. The count is
-  // there so a language with nothing in it is visible before it is chosen
-  // rather than after a translation comes back empty.
-  const languageOptions: DropdownOption[] = languages.map((language) => ({
-    value: language.code,
-    label: language.name,
-    hint: language.nativeName && language.nativeName !== language.name ? language.nativeName : undefined,
-    meta: language.entries > 0 ? `${language.entries.toLocaleString()} words` : 'empty',
-  }))
-
   // Only for a single word: a sentence is never one entry, and the page shows
   // each of its words instead.
   const nothingFound =
@@ -160,75 +163,19 @@ export default function TranslateControls({
         event.preventDefault()
         go({})
       }}
+      className="translator"
     >
-      {/* Side by side with the swap between them at every width: on a phone,
-        * where most translating happens, swapping is one tap. */}
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2 sm:gap-3">
-        <div>
-          <label htmlFor="from-lang" className="label mb-2 block text-ink-400">
-            From
-          </label>
-          <Dropdown
-            id="from-lang"
-            value={source}
-            onChange={(next) => {
-              setSource(next)
-              go({ from: next })
-            }}
-            options={languageOptions}
-            tone="dark"
-            aria-label="Translate from"
-            searchPlaceholder="Find a language"
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={swap}
-          aria-label="Swap languages"
-          title="Swap languages"
-          className="mb-0.5 flex h-11 w-11 shrink-0 items-center justify-center border border-ink-700 text-paper transition-colors hover:border-sand-300 hover:text-sand-300"
-        >
-          <svg width="17" height="17" viewBox="0 0 18 18" aria-hidden="true" fill="none">
-            <path
-              d="M2 6h13m0 0-3.5-3.5M15 6l-3.5 3.5M16 12H3m0 0 3.5-3.5M3 12l3.5 3.5"
-              stroke="currentColor"
-              strokeWidth="1.6"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-          </svg>
-        </button>
-
-        <div>
-          <label htmlFor="to-lang" className="label mb-2 block text-ink-400">
-            Into
-          </label>
-          <Dropdown
-            id="to-lang"
-            value={target}
-            onChange={(next) => {
-              setTarget(next)
-              go({ to: next })
-            }}
-            options={languageOptions}
-            tone="dark"
-            aria-label="Translate into"
-            searchPlaceholder="Find a language"
-          />
-        </div>
-      </div>
-
-      <div ref={boxRef} className="relative mt-4">
-        <div className="flex items-stretch gap-2">
-          <div className="relative min-w-0 flex-1">
+      {/* ------------------------------------------------ what you wrote */}
+      <div ref={boxRef} className="tr-panel">
+        <LanguageChooser languages={languages} value={source} onChange={chooseSource} side="From" />
+        <div className="relative flex flex-1 flex-col">
           <label htmlFor="translate-q" className="sr-only">
-            Word or phrase to translate
+            Text to translate
           </label>
           <textarea
             ref={textRef}
             id="translate-q"
-            rows={1}
+            rows={2}
             enterKeyHint="go"
             maxLength={MACHINE_MAX_CHARS}
             value={text}
@@ -244,10 +191,9 @@ export default function TranslateControls({
             role="combobox"
             aria-expanded={open && hints.length > 0}
             aria-controls="translate-hints"
-            placeholder={
-              sourceLanguage ? `A word, phrase or sentence in ${sourceLanguage.name}` : 'A word, phrase or sentence'
-            }
-            className="block max-h-60 w-full resize-none overflow-y-auto border border-ink-700 bg-ink-800 py-3.5 pl-4 pr-11 text-lg leading-snug text-paper outline-none placeholder:text-ink-500 focus:border-sand-300"
+            lang={source}
+            placeholder={sourceLanguage ? `Type in ${sourceLanguage.name}` : 'Type here'}
+            className="tr-input"
           />
           {text && (
             <button
@@ -258,74 +204,79 @@ export default function TranslateControls({
                 textRef.current?.focus()
               }}
               aria-label="Clear"
-              className="absolute right-1 top-1.5 flex h-10 w-10 items-center justify-center text-ink-400 hover:text-paper"
+              className="absolute right-2 top-2 flex h-10 w-10 items-center justify-center text-ink-500 hover:text-ink-900"
             >
               <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+                <path d="M2 2l10 10M12 2 2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
               </svg>
             </button>
           )}
-          </div>
-          <button type="submit" className="btn-on-dark h-[3.4rem] shrink-0 self-end">
-            Translate
-          </button>
-        </div>
 
-        {open && hints.length > 0 && (
-          <ul
-            id="translate-hints"
-            role="listbox"
-            className="absolute inset-x-0 top-full z-50 mt-1 max-h-72 overflow-y-auto border border-ink-700 bg-ink-900 shadow-strong"
-          >
-            {hints.map((hint, index) => (
-              <li key={hint.id} role="option" aria-selected={index === active}>
-                <button
-                  type="button"
-                  onMouseEnter={() => setActive(index)}
-                  onClick={() => {
-                    setText(hint.headword)
-                    go({ q: hint.headword })
-                  }}
-                  className={`flex w-full items-baseline justify-between gap-4 border-b border-ink-800 px-4 py-2.5 text-left transition-colors ${
-                    index === active ? 'bg-ink-800' : ''
-                  }`}
-                >
-                  <span className="font-semibold text-paper">{hint.headword}</span>
-                  <span className="truncate text-sm text-ink-400">{hint.primary_definition}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        )}
+          {open && hints.length > 0 && (
+            <ul id="translate-hints" role="listbox" className="tr-hints">
+              {hints.map((hint, index) => (
+                <li key={hint.id} role="option" aria-selected={index === active}>
+                  <button
+                    type="button"
+                    onMouseEnter={() => setActive(index)}
+                    onClick={() => {
+                      setText(hint.headword)
+                      go({ q: hint.headword })
+                    }}
+                    className={`flex w-full items-baseline justify-between gap-4 border-b border-ink-100 px-4 py-2.5 text-left ${
+                      index === active ? 'bg-paper-warm' : ''
+                    }`}
+                  >
+                    <span className="font-semibold text-ink-900">{hint.headword}</span>
+                    <span className="truncate text-sm text-ink-500">{hint.primary_definition}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          <div className="mt-auto flex items-center justify-between gap-3 px-4 pb-4 pt-2">
+            <span className="label text-ink-500" aria-live="polite">
+              {text.length > MACHINE_MAX_CHARS - 80 ? `${text.length} of ${MACHINE_MAX_CHARS}` : 'Enter to translate'}
+            </span>
+            <button type="submit" className="tr-go">
+              Translate
+            </button>
+          </div>
+        </div>
       </div>
 
-      {text.length > MACHINE_MAX_CHARS - 80 && (
-        <p className="label mt-2 text-right text-ink-400" aria-live="polite">
-          {text.length} of {MACHINE_MAX_CHARS} characters
-        </p>
-      )}
+      {/* --------------------------------------------------------- swap */}
+      <div className="tr-swap-slot">
+        <button type="button" onClick={swap} aria-label="Swap languages" title="Swap languages" className="tr-swap">
+          <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" fill="none" className={`transition-transform duration-300 ${turned ? 'rotate-180' : ''}`}>
+            <path d="M2 6h13m0 0-3.5-3.5M15 6l-3.5 3.5M16 12H3m0 0 3.5-3.5M3 12l3.5 3.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" />
+          </svg>
+        </button>
+      </div>
+
+      {/* ---------------------------------------------- what it means */}
+      <div className="tr-panel">
+        <LanguageChooser languages={languages} value={target} onChange={chooseTarget} side="Into" />
+        <div className="flex-1 px-4 pb-5 pt-4 sm:px-5" aria-live="polite">
+          {result}
+        </div>
+      </div>
 
       {/* The word is not in the source language at all. Say so here, before a
         * request is made, and ask for it in the language it is missing from. */}
       {nothingFound && sourceLanguage && (
-        <div className="mt-4 border-l-2 border-signal-300 py-1 pl-4">
-          <p className="text-[0.9375rem] text-ink-300">
-            <strong className="text-paper">{sourceLanguage.name}</strong> has no entry for{' '}
-            <strong className="text-paper">{text.trim()}</strong> yet, so there is nothing to
-            translate from.
+        <div className="tr-note">
+          <p className="text-[0.9375rem] text-ink-700">
+            <strong className="text-ink-900">{sourceLanguage.name}</strong> has no entry for{' '}
+            <strong className="text-ink-900">{text.trim()}</strong> yet, so there may be nothing to translate from.
           </p>
           <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1">
-            <Link
-              href={`/contribute?lang=${source}`}
-              className="text-sm font-semibold text-signal-300 underline underline-offset-4"
-            >
+            <Link href={`/contribute?lang=${source}`} className="text-sm font-semibold text-signal-600 underline underline-offset-4">
               Add it in {sourceLanguage.name}
             </Link>
             {targetLanguage && (
-              <Link
-                href={`/explore?q=${encodeURIComponent(text.trim())}`}
-                className="text-sm font-semibold text-ink-300 underline underline-offset-4"
-              >
+              <Link href={`/explore?q=${encodeURIComponent(text.trim())}`} className="text-sm font-semibold text-ink-600 underline underline-offset-4">
                 Look for it in every language
               </Link>
             )}

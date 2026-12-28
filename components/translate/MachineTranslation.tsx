@@ -21,7 +21,7 @@ type State =
   | { kind: 'done'; id: string | null; translation: string }
   | { kind: 'failed'; busy: boolean; quota: boolean; stuck?: boolean }
 
-export default function MachineTranslation({ q, from, to, fromName, toName }: Props) {
+export default function MachineTranslation({ q, from, to, toName }: Props) {
   const { user } = useAuth()
   const [state, setState] = useState<State>({ kind: 'loading' })
   const [slow, setSlow] = useState(false)
@@ -78,7 +78,7 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
 
   if (state.kind === 'failed') {
     return (
-      <div className="border border-ink-200 px-5 py-4 text-sm text-ink-600">
+      <div className="text-sm text-ink-600">
         {state.quota
           ? 'The machine translator has used its free allowance for today. Try again in a few hours.'
           : state.busy
@@ -91,7 +91,7 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
   }
 
   return (
-    <section aria-label="Machine translation" aria-busy={state.kind === 'loading'} className="answer-card px-5 py-5 sm:px-7 sm:py-6">
+    <section aria-label="Machine translation" aria-busy={state.kind === 'loading'} >
       <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1">
         <span className="border border-ink-900 bg-ink-900 px-2.5 py-1 text-xs font-semibold text-paper">
           Machine Translation
@@ -101,9 +101,6 @@ export default function MachineTranslation({ q, from, to, fromName, toName }: Pr
             Early
           </span>
         )}
-        <span className="label text-ink-500">
-          {fromName} to {toName}
-        </span>
       </div>
 
       {state.kind === 'loading' ? (

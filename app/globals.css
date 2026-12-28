@@ -936,3 +936,143 @@ img {
 @media (prefers-reduced-motion: reduce) {
   .answer-words > span, .answer-skeleton > i { animation: none; }
 }
+
+
+/* ---------------------------------------------------------------------------
+ * The translator (December 2026 redesign). Two panels on paper, outlined in
+ * ink with a solid offset shadow, the signature of Eddie's portfolio and
+ * PostKonnect. Each panel is topped by its language's own colour, MeMo style,
+ * and the language is changed from a mosaic of colour tiles, not a dropdown.
+ * ------------------------------------------------------------------------- */
+.translator {
+  display: grid;
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (min-width: 768px) {
+  .translator { grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1fr); align-items: stretch; }
+  .translator > .tr-note { grid-column: 1 / -1; }
+}
+.tr-panel {
+  display: flex;
+  flex-direction: column;
+  min-height: 15rem;
+  border: 2px solid var(--color-ink-900);
+  background: var(--color-card);
+  box-shadow: 6px 6px 0 var(--color-ink-900);
+}
+.tr-swap-slot { display: flex; justify-content: center; margin: -0.9rem 0; position: relative; z-index: 5; }
+@media (min-width: 768px) { .tr-swap-slot { margin: 0; align-items: flex-start; padding-top: .55rem; } }
+.tr-swap {
+  display: grid; place-items: center;
+  width: 3rem; height: 3rem;
+  border: 2px solid var(--color-ink-900);
+  background: var(--color-sand-200);
+  color: var(--color-ink-900);
+  box-shadow: 3px 3px 0 var(--color-ink-900);
+  transition: transform 150ms, box-shadow 150ms, background-color 150ms;
+}
+.tr-swap:hover { background: var(--color-sand-300); }
+.tr-swap:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--color-ink-900); }
+.tr-swap:focus-visible, .tr-go:focus-visible, .lang-bar:focus-visible, .lang-tile:focus-visible {
+  outline: 3px solid var(--color-signal-500); outline-offset: 2px;
+}
+
+.lang-bar {
+  display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 1rem;
+  padding: .7rem 1rem .75rem;
+  border-bottom: 2px solid var(--color-ink-900);
+  text-align: left;
+  transition: filter 150ms;
+}
+.lang-bar:hover { filter: brightness(1.08); }
+.lang-bar-side { display: block; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.lang-bar-name { display: block; font-family: var(--font-display); font-size: 1.75rem; line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
+.lang-bar-chevron { flex-shrink: 0; transition: transform 200ms; }
+
+.tr-input {
+  display: block; width: 100%; min-height: 7rem; max-height: 18rem; resize: none; overflow-y: auto;
+  padding: 1rem 3rem .5rem 1rem;
+  background: transparent; outline: none;
+  font-size: 1.5rem; line-height: 1.3; font-weight: 500; color: var(--color-ink-900);
+}
+.tr-input::placeholder { color: var(--color-ink-400); }
+.tr-hints {
+  position: absolute; left: -2px; right: -2px; top: 100%; z-index: 40; max-height: 18rem; overflow-y: auto;
+  border: 2px solid var(--color-ink-900); background: var(--color-card); box-shadow: 6px 6px 0 var(--color-ink-900);
+}
+/* The one action: crimson, with the same solid shadow, pressed flat on click. */
+.tr-go {
+  min-height: 2.9rem; padding: 0 1.4rem;
+  border: 2px solid var(--color-ink-900);
+  background: var(--color-signal-500); color: #fff;
+  font-weight: 700; letter-spacing: .02em;
+  box-shadow: 4px 4px 0 var(--color-ink-900);
+  transition: transform 120ms, box-shadow 120ms, background-color 150ms;
+}
+.tr-go:hover { background: var(--color-signal-600); }
+.tr-go:active { transform: translate(4px, 4px); box-shadow: 0 0 0 var(--color-ink-900); }
+.tr-note { margin-top: 1.5rem; border-left: 3px solid var(--color-signal-500); padding: .25rem 0 .25rem 1rem; }
+
+/* The tiles. A popover under the bar on wider screens, a sheet from the
+ * bottom on phones. */
+.lang-scrim { position: fixed; inset: 0; z-index: 60; background: rgba(18,16,14,.45); animation: lk-dd-scrim 180ms both; }
+@media (min-width: 640px) { .lang-scrim { background: transparent; } }
+.lang-sheet {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 61;
+  max-height: 80vh; overflow-y: auto;
+  padding: 1rem 1rem 1.5rem;
+  background: var(--color-paper);
+  border-top: 2px solid var(--color-ink-900);
+  animation: lk-dd-sheet 240ms cubic-bezier(.2,.8,.2,1) both;
+}
+@media (min-width: 640px) {
+  .lang-sheet {
+    position: absolute; left: -2px; right: auto; bottom: auto; top: calc(100% + .5rem);
+    width: min(36rem, 88vw); max-height: none;
+    border: 2px solid var(--color-ink-900);
+    box-shadow: 8px 8px 0 var(--color-ink-900);
+    animation: lk-sheet-drop 200ms cubic-bezier(.2,.8,.2,1) both;
+  }
+}
+@keyframes lk-sheet-drop { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+.lang-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+@media (min-width: 640px) { .lang-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.lang-tiles > li { animation: lk-tile 260ms cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * 22ms); }
+@keyframes lk-tile { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+.lang-tile {
+  position: relative; display: flex; width: 100%; min-height: 6.25rem; flex-direction: column; align-items: flex-start;
+  padding: .7rem .8rem; text-align: left;
+  border: 2px solid var(--color-ink-900);
+  transition: transform 140ms, box-shadow 140ms;
+}
+.lang-tile:hover { transform: translate(-2px, -2px); box-shadow: 4px 4px 0 var(--color-ink-900); }
+.lang-tile[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--color-paper); }
+.lang-tile-name { font-family: var(--font-display); font-size: 1.4rem; line-height: 1; text-transform: uppercase; }
+.lang-tile-native { margin-top: .2rem; font-size: .8125rem; font-weight: 600; opacity: .9; }
+.lang-tile-count { margin-top: auto; padding-top: .5rem; font-family: var(--font-mono); font-size: .6875rem; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+.lang-tile-check { position: absolute; right: .55rem; top: .55rem; display: grid; place-items: center; width: 1.5rem; height: 1.5rem; background: var(--color-paper); color: var(--color-ink-900); }
+
+/* MeMo's brush: a highlighter stroke painted behind a word, left to right. */
+.brush { position: relative; z-index: 0; white-space: nowrap; }
+.brush::before {
+  content: ""; position: absolute; z-index: -1; left: -.12em; right: -.12em; top: .42em; bottom: .22em;
+  background: var(--color-sand-200);
+  border-radius: 40% 12% 46% 10% / 60% 18% 70% 22%;
+  transform: rotate(-1.2deg);
+  animation: lk-brush 700ms cubic-bezier(.2,.7,.2,1) 250ms both;
+}
+@keyframes lk-brush { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lang-tiles > li, .lang-sheet, .brush::before { animation: none; }
+  .lang-tile:hover { transform: none; }
+}
+
+.try-card {
+  display: flex; flex-direction: column; gap: .35rem; height: 100%;
+  border: 2px solid var(--color-ink-900); background: var(--color-card); padding: 1rem 1.1rem;
+  transition: transform 140ms, box-shadow 140ms;
+}
+.try-card:hover { transform: translate(-3px, -3px); box-shadow: 6px 6px 0 var(--color-signal-500); }
+@media (prefers-reduced-motion: reduce) { .try-card:hover { transform: none; } }
